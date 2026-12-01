@@ -33,12 +33,6 @@
         "url": "https://github.com/denolfe/superpowers.git",
         "ref": "customized-7.0.0"
       }
-    },
-    {
-      "name": "auto-approve",
-      "description": "Auto-approves compound bash commands when each part matches allow patterns",
-      "version": "0.0.1",
-      "source": "./auto-approve"
     }
   ]
 }

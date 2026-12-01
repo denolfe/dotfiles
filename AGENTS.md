@@ -65,7 +65,7 @@ Claude Code customizations symlinked to `~/.claude/` via dotbot glob pattern.
 When iterating on global instructions, edit `agents/AGENTS.md`.
 
 **Directory structure:**
-- `local-plugins/`: Plugins with hooks (auto-approve, git-guardrails, sounds, tmux-agent-status); `superpowers-custom` is a git-sourced entry in `marketplace.json`
+- `local-plugins/`: Plugins with hooks (git-guardrails, sounds, tmux-agent-status); `superpowers-custom` is a git-sourced entry in `marketplace.json`
 - `commands/`: Custom slash commands (sidebar.md)
 - `set-defaults.sh`: Claude Code defaults (`make claude`)
 

@@ -9,15 +9,10 @@ Local (source lives in this dir):
 - **sounds** - Audio notifications (PermissionRequest, Stop)
 - **tmux-agent-status** - Agent status in tmux window name
 - **git-guardrails** - Git workflow enforcement (PreToolUse/Bash)
-- **auto-approve** - Auto-approves compound bash commands matching allow patterns
 
 Remote (pinned github source in `marketplace.json`, no local code):
 
 - **superpowers-custom** - Fork of Superpowers with personal customizations, pinned to `denolfe/superpowers@customized-7.0.0`. Distinct name avoids a `superpowers:` namespace clash in projects that enable upstream superpowers; the fork rewrites skill refs to `superpowers-custom:*`, so this entry name must match its `plugin.json`. Dev in `~/dev/superpowers-fork`; commit + push the branch, then `make claude-plugins` to pull.
-
-Reference-only (code kept in this dir, NOT registered in `marketplace.json`, so never installed):
-
-- **hunk-turn-review** - Scopes a live Hunk diff session to each turn's changes (UserPromptSubmit/PostToolUse/Stop). Unused; re-add its entry to `marketplace.json` to revive.
 
 ## Install / Update
 

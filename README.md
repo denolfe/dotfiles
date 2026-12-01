@@ -87,7 +87,6 @@ Declared in [marketplace.json](./claude/local-plugins/.claude-plugin/marketplace
 
 | Plugin                                                         | Purpose                                                          |
 | -------------------------------------------------------------- | ---------------------------------------------------------------- |
-| [auto-approve](./claude/local-plugins/auto-approve/)           | Auto-approves compound bash commands when each part is allowed   |
 | [git-guardrails](./claude/local-plugins/git-guardrails/)       | Blocks `git add -A/.`, prompts for `--amend` and `--no-verify`   |
 | [sounds](./claude/local-plugins/sounds/)                       | Audio notifications (PermissionRequest, Stop)                    |
 | [tmux-agent-status](./claude/local-plugins/tmux-agent-status/) | Tmux agent status updates (6 events)                             |
