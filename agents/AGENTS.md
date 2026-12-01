@@ -34,8 +34,9 @@
 
 ## Worktrees
 
+- Prefer worktrees over switching branches in a single working directory
 - Use `git-gtr` for managing worktrees. `git-gtr new <branch>` will create a new worktree and branch.
-- The `git config` contains specific hooks this tool uses (`gtr` prefix) when creating a new worktree.
+- The `git-gtr config list` contains specific hooks this tool uses when creating a new worktree.
 
 ## Commit Guidelines
 
