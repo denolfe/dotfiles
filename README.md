@@ -30,7 +30,7 @@
 
 ## [Claude Code](./claude/)
 
-### [CLAUDE.md](./claude/CLAUDE.md)
+### [AGENTS.md](./agents/AGENTS.md)
 
 - **Critical partner mindset** - Question assumptions, prioritize truth over agreement, be extremely concise
 - **Superpowers plan workflow** - Plans in `~/.claude/plans/{timestamp}-{issue-number}-{task-name}/` (`1-TASK.md`, `2-DESIGN.md`, `3-PLAN.md`)

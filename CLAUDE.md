@@ -49,14 +49,14 @@ make claude-plugins # Sync Claude Code local plugins
 ### Claude Code Configuration (`claude/`)
 Claude Code customizations symlinked to `~/.claude/` via dotbot glob pattern.
 
-**Important:** Two different CLAUDE.md files exist:
-- `./CLAUDE.md` (root) → Project documentation for this dotfiles repo
-- `claude/CLAUDE.md` → User's global Claude instructions (symlinked to `~/.claude/CLAUDE.md`)
+**Important:** Global agent instructions live in `agents/AGENTS.md`, NOT the root `./CLAUDE.md` (project docs for this repo). One file serves every agent via symlinks:
+- `~/.claude/CLAUDE.md` (Claude Code)
+- `~/.codex/AGENTS.md` (Codex)
+- `~/.agents/AGENTS.md`, `~/.pi/agent/AGENTS.md`
 
-When iterating on claude/ directory contents, edit `claude/CLAUDE.md`, NOT the root file.
+When iterating on global instructions, edit `agents/AGENTS.md`.
 
 **Directory structure:**
-- `CLAUDE.md`: Global user instructions (coding preferences, commit guidelines)
 - `skills/`: Custom skills (ghostty-config, pr, task, zellij, markdown-formatting, etc.)
 - `local-plugins/`: Plugins with hooks (auto-approve, git-guardrails, sounds, superpowers symlink)
 - `commands/`: Custom slash commands (search.md)

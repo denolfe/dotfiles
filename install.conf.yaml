@@ -78,6 +78,10 @@
       path: skills/*
       relink: true
 
+    ~/.claude/CLAUDE.md:
+      path: agents/AGENTS.md
+      force: true
+
     # Agent Skills / Codex
     ~/.agents/AGENTS.md:
       path: agents/AGENTS.md
