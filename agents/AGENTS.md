@@ -30,6 +30,7 @@
 - Do not push commits until work is complete and needs CI validation.
 - Commits and pushes should be done as separate, logical units. Never commit and push in a single turn.
 - Never merge a PR that is part of a stack without approval - even if it passes CI and is approved.
+- Before performing a large merge from upstream, ask the user if this is desired vs. a rebase.
 
 ## Worktrees
 
