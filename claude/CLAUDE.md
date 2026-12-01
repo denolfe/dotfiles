@@ -76,7 +76,7 @@ Responses should be easy to skim. The user should, at glance, know what was done
 
 ## Commenting
 
-- Keep comments to 1-2 lines unless strongly justified. Avoid obvious comments. Use comments to explain "why" not "what".
+- Ruthlessly adhere to keeping comments to 1-2 lines _unless strongly justified_. Avoid obvious comments. Use comments to explain "why" not "what".
 - Execution flow: Skip when self-documenting. Keep for complex logic, non-obvious "why", multi-line context, or documented multi-step flows.
 - Top of file/module: Sparingly; only for non-obvious purpose/context or complex logic overview.
 - Type definitions: Property/interface JSDoc always acceptable.
