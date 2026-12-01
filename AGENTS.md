@@ -1,6 +1,6 @@
-# CLAUDE.md
+# AGENTS.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file provides guidance to coding agents (Claude Code, Codex, Pi) when working with code in this repository.
 
 ## Repository Overview
 
@@ -49,7 +49,7 @@ make claude-plugins # Sync Claude Code local plugins
 ### Claude Code Configuration (`claude/`)
 Claude Code customizations symlinked to `~/.claude/` via dotbot glob pattern.
 
-**Important:** Global agent instructions live in `agents/AGENTS.md`, NOT the root `./CLAUDE.md` (project docs for this repo). One file serves every agent via symlinks:
+**Important:** Global agent instructions live in `agents/AGENTS.md`, NOT the root `./AGENTS.md` (project docs for this repo). One file serves every agent via symlinks:
 - `~/.claude/CLAUDE.md` (Claude Code)
 - `~/.codex/AGENTS.md` (Codex)
 - `~/.agents/AGENTS.md`, `~/.pi/agent/AGENTS.md`
