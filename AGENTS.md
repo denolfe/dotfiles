@@ -44,6 +44,14 @@ make claude         # Apply Claude Code defaults from claude/set-defaults.sh
 make claude-plugins # Sync Claude Code local plugins
 ```
 
+### AI Agents
+```bash
+make ai-install     # Full setup: claude, claude-plugins, claude-verbs, codex-plugins, skills-restore
+make codex-plugins  # Register Codex marketplace, install/refresh plugins
+make skills-restore # Reinstall third-party skills from agents/.skill-lock.json
+make skills-update  # Update third-party skills to latest
+```
+
 ## Architecture
 
 ### Claude Code Configuration (`claude/`)
@@ -57,12 +65,22 @@ Claude Code customizations symlinked to `~/.claude/` via dotbot glob pattern.
 When iterating on global instructions, edit `agents/AGENTS.md`.
 
 **Directory structure:**
-- `skills/`: Custom skills (ghostty-config, pr, task, zellij, markdown-formatting, etc.)
-- `local-plugins/`: Plugins with hooks (auto-approve, git-guardrails, sounds, superpowers symlink)
-- `commands/`: Custom slash commands (search.md)
+- `local-plugins/`: Plugins with hooks (auto-approve, git-guardrails, sounds, tmux-agent-status); `superpowers-custom` is a git-sourced entry in `marketplace.json`
+- `commands/`: Custom slash commands (sidebar.md)
 - `set-defaults.sh`: Claude Code defaults (`make claude`)
 
 **Plugin sync:** `make claude-plugins` runs `update-local-plugins.sh` to sync plugins to `~/.claude/local-plugins/`.
+
+### Shared Skills (`skills/`)
+Root `skills/*` is symlinked to `~/.claude/skills/` and `~/.agents/skills/` (Codex). `claude/skills` is excluded from the `claude/*` glob. Pi uses its own `pi/skills/`.
+
+Third-party skills are pinned in `agents/.skill-lock.json` and installed side by side with dotfiles-owned skills.
+
+### Codex Configuration (`codex/`)
+- `local-plugins/`: Codex marketplace (`.agents/plugins/marketplace.json`) and plugins (git-guardrails)
+- `update-local-plugins.sh`: Registers marketplace, installs/refreshes plugins (`make codex-plugins`)
+
+See `codex/local-plugins/README.md` for Codex hook differences.
 
 ### Karabiner Configuration (`karabiner/`)
 TypeScript-based Karabiner-Elements config using Bun.
@@ -121,20 +139,6 @@ Dotbot handles:
 
 **Before adding symlinks:** Check `install.conf.yaml` for existing glob patterns that may already cover the path (e.g., `claude/*` covers all subdirectories).
 
-### Zellij Configuration (`zellij/`)
-Terminal multiplexer config using KDL format.
-
-**Key files:**
-- `config.kdl`: Main config (VS Code Dark theme, session persistence, keybinds)
-- `layouts/default.kdl`: Custom layout with zjstatus plugin for pill-style tab bar
-
-**Keybind overrides:**
-- `Ctrl+b` → Session mode (was Ctrl+o, conflicts with Claude)
-- `Ctrl+.` → Tab mode (was Ctrl+t)
-- `Ctrl+y` → zellij-forgot plugin (keybind hints)
-- `Ctrl+Space` → room plugin (tab switcher)
-- `Alt+;` → Toggle floating panes
-
 ### macOS Defaults (`macos/set-defaults.sh`)
 Bash script setting macOS preferences via `defaults write`. Categories:
 - System (show hidden folders, keyboard backlight)
@@ -146,9 +150,11 @@ Bash script setting macOS preferences via `defaults write`. Categories:
 Run after OS install or updates.
 
 ### Testing
-Claude local plugins are bash scripts. Tests are plain bash scripts named `*.test.sh` (CI runs them all, plus `shellcheck`):
+Claude and Codex local plugins are bash scripts. Tests are plain bash scripts named `*.test.sh`. CI runs only `claude/local-plugins/*/scripts/*.test.sh`, plus `shellcheck`:
 ```bash
 claude/local-plugins/git-guardrails/scripts/git-guardrails.test.sh
+codex/local-plugins/git-guardrails/scripts/git-guardrails.test.sh
+codex/update-local-plugins.test.sh
 ```
 
 ## TypeScript Build Patterns

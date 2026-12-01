@@ -18,6 +18,7 @@
 | .zshrc                                   | [oh-my-zsh](https://github.com/robbyrussell/oh-my-zsh)        | [.zshrc](./zsh/zshrc.zsh)                                                 |
 | Global Key Rebinds, Hyper Key, App Focus | [Karabiner](https://karabiner-elements.pqrs.org/)             | [karabiner.ts](./karabiner/karabiner.ts)                                  |
 | Claude AI Agent                          | [Claude Code](https://docs.anthropic.com/en/docs/claude-code) | [claude/](./claude/)                                                      |
+| Codex AI Agent                           | [Codex](https://github.com/openai/codex)                      | [codex/](./codex/)                                                        |
 | Pi AI Agent                              | [Pi](https://github.com/earendil-works/pi-coding-agent)       | [pi/](./pi/)                                                              |
 
 ## [Makefile](./Makefile)
@@ -27,15 +28,45 @@
 - VS Code extension save/restore
 - Karabiner config compilation
 - Install MacOS defaults
+- AI agent setup (Claude, Codex plugins, shared skills)
+- tmux plugin install
 
-## [Claude Code](./claude/)
+## Shared Agent Config
 
 ### [AGENTS.md](./agents/AGENTS.md)
 
+One global instructions file, symlinked to `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.agents/AGENTS.md`, and `~/.pi/agent/AGENTS.md`.
+
 - **Critical partner mindset** - Question assumptions, prioritize truth over agreement, be extremely concise
-- **Superpowers plan workflow** - Plans in `~/.claude/plans/{timestamp}-{issue-number}-{task-name}/` (`1-TASK.md`, `2-DESIGN.md`, `3-PLAN.md`)
+- **Communication prose** - ASD-STE100 Simplified Technical English, bottom line up front, one concrete next action
+- **Git guidance** - Separate commit and push, rebase over large upstream merges, worktrees via `git-gtr`, Conventional Commits
 - **TypeScript patterns** - Single object params, types over interfaces, functions over classes, pure functions
-- **Bash permission matching** - Never use `git -C`, always `cd /path && git <cmd>`
+- **Commenting** - 1-2 lines unless justified, explain "why", no fossil comments
+
+### [Skills](./skills/)
+
+Symlinked to `~/.claude/skills/` and `~/.agents/skills/`. Third-party skills are pinned in [.skill-lock.json](./agents/.skill-lock.json) (`make skills-restore`, `make skills-update`).
+
+| Skill               | Description                                                          |
+| ------------------- | -------------------------------------------------------------------- |
+| audit-tests         | Find low-value, tautological, or mock-only tests on the branch       |
+| build               | Implement a plan file task by task with subagents, then review       |
+| defer               | Capture a fix-later note without breaking flow                       |
+| diff-review         | Review a diff, branch, or PR for bugs, regressions, and cleanups     |
+| doubt               | Verify every claim behind an answer against code, docs, or prior art |
+| ghostty-config      | Configure Ghostty terminal, lookup settings and themes               |
+| markdown-formatting | Format/lint markdown files with markdownlint                         |
+| pr                  | Create a PR or update its body from the repo template                |
+| search              | Web search with parallel queries                                     |
+| slice               | Break an approved spec into vertical-slice tasks                     |
+| source-check        | Fetch current docs for APIs, libraries, and tools                    |
+| spec                | Interview the user, then write the agreed design to a spec file      |
+| standards           | Check current work against the shared coding standards               |
+| task                | Create a task file for a feature or task                             |
+| userscripts         | Write Tampermonkey/Violentmonkey userscripts                         |
+| viewmd              | Preview rendered markdown in an adjacent tmux pane                   |
+
+## [Claude Code](./claude/)
 
 ### Statusline
 
@@ -46,42 +77,35 @@
 
 ### Slash Commands
 
-| Command           | Description                                                              |
-| ----------------- | ------------------------------------------------------------------------ |
-| `/task`           | Create task folder with `1-TASK.md`, option to brainstorm `2-DESIGN.md`  |
-| `/implement-plan` | Execute `PLAN.md` with subagent-driven dev and code review between tasks |
-| `/pr create`      | Create PR from template, architecture-focused with mermaid diagrams      |
-| `/pr update`      | Update existing PR body to reflect current commits                       |
+| Command    | Description                                                |
+| ---------- | ---------------------------------------------------------- |
+| `/sidebar` | Fork the current conversation into a new tmux pane         |
 
-### Plugins
+### [Plugins](./claude/local-plugins/)
 
-**External** (via `set-defaults.sh`):
-- **superpowers** - Skills for brainstorming, TDD, debugging, code review workflows
-- **payload** - Payload CMS development helpers
-- **typescript-lsp** - TypeScript language server integration
+Declared in [marketplace.json](./claude/local-plugins/.claude-plugin/marketplace.json), synced with `make claude-plugins`.
 
-**[Local](./claude/local-plugins/)**
-
-| Plugin                                                         | Purpose                                                        |
-| -------------------------------------------------------------- | -------------------------------------------------------------- |
-| [auto-approve](./claude/local-plugins/auto-approve/)           | Auto-approves compound bash commands when each part is allowed |
-| [git-guardrails](./claude/local-plugins/git-guardrails/)       | Blocks `git add -A/.`, prompts for `--amend` and `--no-verify` |
-| [sounds](./claude/local-plugins/sounds/)                       | Audio notifications (PermissionRequest, Stop)                  |
-| [tmux-agent-status](./claude/local-plugins/tmux-agent-status/) | Tmux agent status updates (6 events)                           |
-
-### Skills
-
-| Skill               | Description                                            |
-| ------------------- | ------------------------------------------------------ |
-| ghostty-config      | Configure Ghostty terminal, lookup settings and themes |
-| zellij              | Read from and write to other zellij panes              |
-| markdown-formatting | Format/lint markdown files with markdownlint           |
+| Plugin                                                         | Purpose                                                          |
+| -------------------------------------------------------------- | ---------------------------------------------------------------- |
+| [auto-approve](./claude/local-plugins/auto-approve/)           | Auto-approves compound bash commands when each part is allowed   |
+| [git-guardrails](./claude/local-plugins/git-guardrails/)       | Blocks `git add -A/.`, prompts for `--amend` and `--no-verify`   |
+| [sounds](./claude/local-plugins/sounds/)                       | Audio notifications (PermissionRequest, Stop)                    |
+| [tmux-agent-status](./claude/local-plugins/tmux-agent-status/) | Tmux agent status updates (6 events)                             |
+| [superpowers-custom](https://github.com/denolfe/superpowers)   | Superpowers fork (brainstorming, TDD, debugging, plan workflows) |
 
 ### Spinner Verbs
 
 Custom spinner verb themes (`make claude-verbs THEME=scifi`):
 - **scifi** - "Beaming up", "Jumping to lightspeed", "Quantum leaping"...
 - **peanut** - Peanuts-themed verbs
+
+## [Codex](./codex/)
+
+Local plugins live in [codex/local-plugins/](./codex/local-plugins/), synced with `make codex-plugins`.
+
+| Plugin                                                  | Purpose                                                   |
+| ------------------------------------------------------- | --------------------------------------------------------- |
+| [git-guardrails](./codex/local-plugins/git-guardrails/) | Port of the Claude git-guardrails hook for Codex commands |
 
 ## [Pi Coding Agent](./pi/)
 
