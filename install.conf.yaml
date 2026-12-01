@@ -92,6 +92,11 @@
       path: agents/.skill-lock.json
       force: true
 
+    # Codex reads global instructions only from $CODEX_HOME/AGENTS.md
+    ~/.codex/AGENTS.md:
+      path: agents/AGENTS.md
+      force: true
+
     # Pi Agent
     ~/.pi/agent/AGENTS.md:
       path: agents/AGENTS.md
