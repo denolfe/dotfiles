@@ -123,6 +123,20 @@
   "mod:prompt": {"cmd-w": "overlay.close", "ctrl-alt-shift-x": "overlay.close", "cmd-shift-w": "overlay.close", "ctrl-alt-x": "overlay.close"},
   "mod:machine-add": {"cmd-w": "overlay.close", "ctrl-alt-shift-x": "overlay.close", "cmd-shift-w": "overlay.close", "ctrl-alt-x": "overlay.close"},
   "mod:worktree": {"cmd-w": "overlay.close", "ctrl-alt-shift-x": "overlay.close", "cmd-shift-w": "overlay.close", "ctrl-alt-x": "overlay.close"},
+  "layout:orca": {
+    "cmd-n": "mod.open:new-worktree",
+    "cmd-g": "mod.open:open-vscode",
+    "cmd-shift-e": "mod.open:excalidraw",
+    "cmd-shift-n": "mod.open:new-project",
+    "cmd-shift-a": "layout.toggle:agents",
+    "cmd-shift-b": "better-sidebar.toggle-panel",
+    "cmd-alt-]": "better-sidebar.next-space",
+    "cmd-alt-[": "better-sidebar.prev-space",
+    "cmd-]": "better-sidebar.next-agent",
+    "cmd-[": "better-sidebar.prev-agent",
+    "cmd-w": "my-tabs.close-tab",
+    "cmd-shift-w": "my-tabs.close-pane"
+  },
   "mod:better-changes": {"cmd-t": "t3-chrome.surface-menu"},
   "mod:t3-files": {"cmd-t": "t3-chrome.surface-menu", "cmd-w": "t3-files.close", "ctrl-alt-shift-x": "t3-files.close", "cmd-shift-w": "t3-files.close:menu", "ctrl-alt-x": "t3-files.close:menu"}
 }

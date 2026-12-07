@@ -1,0 +1,322 @@
+{
+  "id": "root",
+  "type": "column",
+  "children": [
+    {
+      "id": "body",
+      "type": "row",
+      "children": [
+        {
+          "id": "sidebar",
+          "type": "column",
+          "children": [
+            {
+              "id": "brand",
+              "type": "block",
+              "content": {
+                "mod": "workspace-chrome"
+              },
+              "size": {
+                "px": 46
+              },
+              "window_drag": true
+            },
+            {
+              "id": "sidebar-nav",
+              "type": "block",
+              "size": {
+                "px": 101
+              },
+              "content": {
+                "mod": "sidebar-nav"
+              }
+            },
+            {
+              "id": "sidebar-lists",
+              "type": "column",
+              "children": [
+                {
+                  "id": "spaces",
+                  "type": "block",
+                  "content": {
+                    "mod": "better-sidebar"
+                  },
+                  "size": {
+                    "weight": 1
+                  },
+                  "min": 90
+                },
+                {
+                  "id": "agents",
+                  "type": "block",
+                  "content": {
+                    "mod": "better-sidebar",
+                    "props": {
+                      "view": "agents"
+                    }
+                  },
+                  "size": {
+                    "weight": 1
+                  },
+                  "min": 90,
+                  "hidden": true
+                }
+              ]
+            },
+            {
+              "id": "sidebar-footer",
+              "type": "block",
+              "content": {
+                "mod": "better-sidebar",
+                "props": {
+                  "view": "footer"
+                }
+              },
+              "size": {
+                "px": 69
+              }
+            }
+          ],
+          "size": {
+            "px": 268
+          },
+          "min": 44,
+          "max": 480,
+          "background": "chrome",
+          "resizable": false
+        },
+        {
+          "id": "work",
+          "type": "column",
+          "children": [
+            {
+              "id": "tabs-row",
+              "type": "row",
+              "children": [
+                {
+                  "id": "tabs",
+                  "type": "block",
+                  "content": {
+                    "mod": "my-tabs"
+                  },
+                  "window_drag": true
+                },
+                {
+                  "id": "actions",
+                  "type": "block",
+                  "size": {
+                    "px": 108
+                  },
+                  "window_drag": true,
+                  "background": "chrome",
+                  "content": {
+                    "mod": "orca-actions",
+                    "props": {
+                      "block": "actions"
+                    }
+                  }
+                },
+                {
+                  "id": "panel-toggle",
+                  "type": "block",
+                  "content": {
+                    "mod": "better-sidebar",
+                    "props": {
+                      "view": "panel-toggle",
+                      "target": "panel"
+                    }
+                  },
+                  "size": {
+                    "px": 36
+                  },
+                  "window_drag": true
+                }
+              ],
+              "size": {
+                "px": 42
+              },
+              "resizable": false
+            },
+            {
+              "id": "work-body",
+              "type": "row",
+              "children": [
+                {
+                  "id": "main",
+                  "type": "block",
+                  "content": {
+                    "tab": "active",
+                    "pane": {
+                      "header": {
+                        "content": {
+                          "mod": "my-pane"
+                        },
+                        "reveal": "always",
+                        "height": 30,
+                        "position": "top"
+                      },
+                      "background": "background",
+                      "border": {
+                        "width": 1,
+                        "color": "border"
+                      },
+                      "focus": {
+                        "width": 1,
+                        "color": "accent"
+                      },
+                      "radius": 10,
+                      "gap": 8,
+                      "lone": true
+                    }
+                  }
+                },
+                {
+                  "id": "panel",
+                  "type": "column",
+                  "children": [
+                    {
+                      "id": "panel-body",
+                      "type": "stack",
+                      "children": [
+                        {
+                          "id": "files",
+                          "type": "block",
+                          "content": {
+                            "mod": "files-open-with"
+                          }
+                        },
+                        {
+                          "id": "changes",
+                          "type": "block",
+                          "content": {
+                            "mod": "better-changes"
+                          }
+                        }
+                      ],
+                      "active": "files"
+                    }
+                  ],
+                  "size": {
+                    "px": 368
+                  },
+                  "min": 280,
+                  "max": 900,
+                  "hidden": true
+                }
+              ],
+              "padding": 8,
+              "gap": 8
+            }
+          ],
+          "resizable": false
+        }
+      ],
+      "divider": {
+        "width": 1,
+        "color": "border"
+      }
+    },
+    {
+      "id": "status-row",
+      "type": "row",
+      "children": [
+        {
+          "id": "usage-limits",
+          "type": "block",
+          "content": {
+            "mod": "usage-limits",
+            "props": {
+              "align": "left",
+              "showRemaining": true
+            }
+          },
+          "size": {
+            "weight": 2
+          },
+          "min": 130
+        },
+        {
+          "id": "status-commands",
+          "type": "block",
+          "content": {
+            "mod": "my-status",
+            "props": {
+              "part": "commands"
+            }
+          },
+          "size": {
+            "weight": 1
+          }
+        },
+        {
+          "id": "resources",
+          "type": "block",
+          "size": {
+            "px": 150
+          },
+          "content": {
+            "mod": "resources"
+          }
+        },
+        {
+          "id": "live-ports",
+          "type": "block",
+          "content": {
+            "mod": "live-ports"
+          },
+          "size": {
+            "px": 64
+          }
+        },
+        {
+          "id": "status",
+          "type": "block",
+          "content": {
+            "mod": "my-status",
+            "props": {
+              "part": "machine"
+            }
+          },
+          "size": {
+            "px": 120
+          }
+        }
+      ],
+      "size": {
+        "px": 28
+      },
+      "resizable": false
+    },
+    {
+      "id": "b5a2555d665994827df99a6eda27d695e",
+      "type": "block",
+      "content": {
+        "mod": "desktop-notifications"
+      },
+      "size": {
+        "px": 0
+      }
+    },
+    {
+      "id": "hibernate",
+      "type": "block",
+      "size": {
+        "px": 0
+      },
+      "content": {
+        "mod": "hibernate"
+      }
+    }
+  ],
+  "background": "canvas",
+  "terminal_padding": [
+    14,
+    12
+  ],
+  "titlebar": "none",
+  "traffic_lights": [
+    12,
+    16
+  ],
+  "terminal_menu": "my-menu"
+}

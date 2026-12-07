@@ -93,6 +93,22 @@ Herdr replaces tmux. Terminal look matches Ghostty (`~/.dotfiles/ghostty/config`
 - Edits to linked mod files may not show until a reload: switch to main and back.
 - Back to the shipped layout: `herdr-app do layout.switch '{"name":"main"}'`.
 
+## Layout: orca (on trial, beside herdr-t3)
+- Source: github.com/VladTemp27/herdr-orca (commit 4e3c9ea, Apache-2.0). Files: layouts/orca.json,
+  its 23 mods in mods/, its LICENSE/NOTICE/THIRD_PARTY in licenses/herdr-orca/.
+  Plus munza/herdr-mods `better-config` 0.4.0 (commit 35425e6), for the sidebar's Mod settings.
+  Changes slot: the better-changes already here (2.7.0, files 200).
+- Switch: `herdr-app do layout.switch --name orca`; back: `--name herdr-t3`.
+- Local change: orca's `t3-actions` is `orca-actions` (folder, `MOD`/shared key, layout block),
+  as herdr-t3 has its own `t3-actions`. Credit lines keep the source name. See its CHANGES.md.
+- Local change: `desktop-notifications` mod.json `place: none` (was `bottom`): Herdr would dock
+  it into every layout on first load. orca.json has its own 0px block for it.
+- Keys: all of orca's keys are in `layout:orca`, also its `global` ones (cmd-n new worktree,
+  cmd-g VS Code, cmd-shift-n add project, cmd-shift-e Excalidraw), so herdr-t3's keys stay.
+  Its `terminal` cmd-shift-e is not merged (it would apply in every layout).
+- Writes through the links: hibernate's "Resume automatically" writes `mods/hibernate/mod.json`;
+  better-config writes other mods' settings.
+
 ## Terminal look (settings.json), measured against Ghostty screenshots
 - theme dark-plus (themes/dark-plus.json = Ghostty Dark+ palette).
 - font JetBrainsMonoNL Nerd Font Mono, font_size 12, zoom 1.0.
