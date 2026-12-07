@@ -5,7 +5,7 @@ import { namer } from "./name.js";
 import { projectMark } from "./project.js";
 import { glow, tip, tipMark, keyOf } from "./tip.js";
 import { MOTION } from "./motion.js";
-import { detailsLive, detailsFor, detailsLine, detailsCard } from "./details.js";
+import { detailsLive, detailsFor, detailsLeft, detailsLine, detailsCard } from "./details.js";
 import { programIcon } from "./program.js";
 import { statusMark, took } from "./status-mark.js";
 import { stop, within } from "./focus.js";
@@ -16,6 +16,7 @@ import { openMenu } from "./menu.js";
 import { button, radiusOf } from "./button.js";
 import { worktreeLabel } from "./worktree.js";
 import { alpha } from "./color.js";
+import { openCi } from "./ci.js";
 
 // The settle key: the layout's tab bar holds it; a standalone Inbox, its own command.
 const settleKey = () => keyOf("t3-tabs.settle") ? "t3-tabs.settle" : "t3-inbox.settle";
@@ -34,10 +35,27 @@ export function inboxRowView(view, t, model, actions, drag) {
   const title = namer({ terminals: model.all, spaces: sp });
   const checkouts = view.worktrees.frame();
   const tracking = view.upstream.frame();
+  const builds = view.ci.frame();
+  // GitHub's own colors for a check: red cross, yellow while it runs, green tick.
+  const CI_LOOK = { failed: ["x", t.ansi1], running: ["circle-dashed", t.ansi3], passed: ["check", t.ansi2] };
+  const ciIcon = (state) => {
+    const [icon, color] = CI_LOOK[state];
+    return svg(`mods/t3-inbox/icons/${icon}.svg`).size(12).flex_none().text_color(color);
+  };
+  const ciMark = (a, ci, ghost) => {
+    const mark = ciIcon(ci.state);
+    if (ghost || !ci.url) return div().flex_none().ml(4).child(ghost ? mark : tipMark(view, t, `ci-${a.address}`, ci.label, div().role("image").accessibility_label(ci.label).child(mark), { delay }));
+    // Its own press and click: the card's would start a drag or open the agent.
+    const link = div().role("link").accessibility_label(`${ci.label}. Open on GitHub`).cursor_pointer().opacity(view.hot === `ci-${a.address}` ? 0.7 : 1)
+      .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
+      .on_click((_e, cx) => { cx.stop_propagation(); openCi(ci.url); })
+      .child(mark);
+    return div().flex_none().ml(4).child(tipMark(view, t, `ci-${a.address}`, ci.label, link, { delay }));
+  };
   const driftMark = (text, color) => div().flex_none().ml(4).text_color(color).font_family(settings().font_family ?? "JetBrains Mono").child(text);
   const hover = (a) => (on, cx) => {
     if (on) { view.hovered = a.address; detailsFor(view, a.address, cx); }
-    else if (view.hovered === a.address) { view.hovered = null; detailsFor(view, null, cx); }
+    else if (view.hovered === a.address) { view.hovered = null; detailsLeft(view, a.address, cx); }
     cx.notify();
   };
   // A button's icon and text brighten together: a hover style reaches the text but not the svg, so it's state.
@@ -76,13 +94,20 @@ export function inboxRowView(view, t, model, actions, drag) {
   // A control lit in the row speaks for itself instead, as T3's group lets one tooltip up at a time: the card fades, up clear until the pointer goes.
   // The whole corner holds it, so the gap between two controls doesn't flash it.
   const details = (a) => {
-    const { machine, branch, hasError } = facts(a), pic = programIcon(a.program, 12, t.muted);
+    const fact = facts(a), { machine, branch, hasError } = fact, pic = programIcon(a.program, 12, t.muted);
+    // The card's own request keeps it fresh: the hover card only reads.
+    const ci = builds.get(fact, false);
     const up = view.details === a.address || view.detailsOut === a.address;
     return Popup.new(`details-${a.address}`, div()).absolute().top(-1).right(-1).size(1)
       .when(up && !view.napMenu && !dragging && !view.sweep?.moved, (pop) => pop.content(detailsCard(view, t, a.address, title(a), [
         a.space_name && detailsLine(t, avatar(a.space, a.space_name, 12), a.space_name),
         machine && detailsLine(t, svg("mods/t3-inbox/icons/server.svg").size(12).flex_none().text_color(t.muted), machine),
         branch && detailsLine(t, gitMark(), branch),
+        ci && (ci.url ? div().id(`details-ci-${a.address}`).role("link").accessibility_label(`${ci.label}. Open on GitHub`).cursor_pointer()
+          .hover((s) => s.underline())
+          .on_click((_e, cx) => { cx.stop_propagation(); openCi(ci.url); detailsFor(view, null, cx); cx.notify(); })
+          .child(detailsLine(t, ciIcon(ci.state), ci.label))
+          : detailsLine(t, ciIcon(ci.state), ci.label)),
         pic && detailsLine(t, div().flex_none().opacity(0.6).child(pic), a.program.name),
         hasError && h_flex().gap(8).items_center().text_color(t.ansi1).child(statusMark("mods/t3-inbox", t, "error")).child("Error occurred"),
       ], { hide: Boolean(view.hot) || view.detailsHold === a.address }).ml(4)));
@@ -100,6 +125,7 @@ export function inboxRowView(view, t, model, actions, drag) {
     const fact = facts(a), { machine, branch, attention, failed } = fact;
     const linked = checkouts.get(fact, !ghost);
     const drift = tracking.get(fact, !ghost);
+    const ci = builds.get(fact, !ghost);
     const pic = programIcon(a.program, 14, t.muted);
     // Snooze is offered for anything not needing the person, working too, as T3's. A failed turn counts as needing them
     // here, and a mod pane has no terminal to hold the label.
@@ -203,7 +229,9 @@ export function inboxRowView(view, t, model, actions, drag) {
           .child(div().flex_shrink(1).min_w(0).overflow_hidden().whitespace_nowrap().text_ellipsis_middle().child(branch))
           // Against the tracked branch: ↑ to push in the theme's green, ↓ to pull in a muted red; each hidden at 0 or untracked.
           .when(drift?.ahead > 0, (m) => m.child(driftMark(`↑${drift.ahead}`, t.ansi2)))
-          .when(drift?.behind > 0, (m) => m.child(driftMark(`↓${drift.behind}`, alpha(t.ansi1, "b3")))))
+          .when(drift?.behind > 0, (m) => m.child(driftMark(`↓${drift.behind}`, alpha(t.ansi1, "b3"))))
+          // GitHub Actions on the pushed head (ci.js); hidden without an upstream or runs.
+          .when(Boolean(ci), (m) => m.child(ciMark(a, ci, ghost))))
         .when(Boolean(marks), (m) => m.child(marks))))
       .when(!ghost, (el) => stop(view, t, `card-${a.address}`, el));
   };
@@ -247,5 +275,5 @@ export function inboxRowView(view, t, model, actions, drag) {
   };
 
 
-  return { card, slim, flushCheckouts: (cx) => { checkouts.flush(cx); tracking.flush(cx); } };
+  return { card, slim, flushCheckouts: (cx) => { checkouts.flush(cx); tracking.flush(cx); builds.flush(cx); } };
 }

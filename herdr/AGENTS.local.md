@@ -43,6 +43,23 @@ Herdr replaces tmux. Terminal look matches Ghostty (`~/.dotfiles/ghostty/config`
   frame/flush cache as worktree.js, 10 s fresh), wired in `t3-inbox/main.js` (init, close,
   search flush) and `row-view.js` (`tracking`, `driftMark`, flushCheckouts).
   Each hidden at 0 or without an upstream.
+- Local change: after the drift, a CI mark for the upstream's head commit: red x failed,
+  yellow dashed circle running, green check passed; tooltip names what failed. New file
+  `t3-inbox/ci.js`, wired like upstream.js in `main.js` and `row-view.js` (`builds`, `ciMark`).
+  Source: an open PR's required checks only (`gh pr checks --required`; failures not required
+  stay hidden). No PR, or a PR with no required checks (core today): every Actions run on
+  the head (`gh run list --commit <sha>`). gh runs on the card's machine.
+  `gh pr checks --json` exits 0 while pending: the JSON decides, not the exit code.
+  Click opens the first item in the mark's state (run `url` / check `link`) with `open` on this
+  Mac; https only. A check's job link (`/actions/runs/<id>/job/<id>`) is cut to the run's summary
+  page; run URLs already are one. The row's hover card shows the same icon and label under the
+  branch; a click there opens the same page and closes the card.
+- Local change: the Inbox hover card stays up while the pointer is on it (`t3-inbox/details.js`:
+  `detailsLeft`, card box from its on_mouse_move, `LEAVE_GRACE` 250 ms off both row and card
+  before it goes, for the gap). Row leave calls `detailsLeft`, not `detailsFor(null)`. No URL: the mark is not clickable. Press and click stop at the mark (no drag,
+  no card open).
+  gh is asked again on a new head, every 20 s while running or with no runs yet, 5 min once
+  settled, 10 min after a gh failure (no GitHub remote, no auth). All skipped/cancelled: no mark.
 - Changes tab: munza/herdr-mods `better-changes` 2.7.0 (commit 35425e6, Apache-2.0) in the
   panel stack (`changes` block). Local changes: mod.json `place: none` (with `right`, Herdr
   docks a second copy into every layout on first load), `limits.files: 200`.

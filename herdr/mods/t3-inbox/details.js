@@ -18,6 +18,15 @@ function fadeOut(view, key, cx) {
 
 // A row's box, from its on_mouse_move, for the watch below.
 export const detailsAt = (view, key, e) => { pointerMoved(e.position); view.detailsBox = { key, box: e.bounds }; };
+// The card's own box: over it, the card stays up, so what's on it can be clicked.
+const detailsCardAt = (view, key, e) => { pointerMoved(e.position); view.detailsCardBox = { key, box: e.bounds }; };
+// Off both row and card this long (ms) before the card goes: the pointer crossing the gap between them.
+const LEAVE_GRACE = 250;
+
+/** The row's hover ended: a card already up waits for the watch, which knows if the pointer went over to it. */
+export function detailsLeft(view, key, cx) {
+  if (view.details !== key) detailsFor(view, null, cx);
+}
 
 // What a row's hover shows goes with the pointer, even when its leave never comes: see pointerGone.
 export function detailsWatch(view, key, cx) {
@@ -27,7 +36,15 @@ export function detailsWatch(view, key, cx) {
   const from = pointerAt();
   view.detailsWatch = cx.timer.every(POINTER_WATCH, (cx) => {
     if (![view.hovered, view.overTab, view.details].includes(key) && !view.detailsWait) return stop();
-    if (!pointerGone(view.detailsBox?.key === key ? view.detailsBox.box : null, from)) return;
+    if (!pointerGone(view.detailsBox?.key === key ? view.detailsBox.box : null, from)) { view.detailsGoneAt = null; return; }
+    if (view.details === key) {
+      const card = view.detailsCardBox?.key === key ? view.detailsCardBox.box : null;
+      if (card && !pointerGone(card, null, false)) { view.detailsGoneAt = null; return; }
+      const now = Date.now();
+      view.detailsGoneAt ??= now;
+      if (now - view.detailsGoneAt < LEAVE_GRACE) return;
+    }
+    view.detailsGoneAt = null;
     stop();
     if (view.hovered === key) view.hovered = null;
     if (view.overTab === key) view.overTab = null;
@@ -86,6 +103,7 @@ export function detailsCard(view, t, key, title, lines, { wrap, hide, from = -4 
   return v_flex().id(`details-card-${key}`).max_w(320).p(12).gap(8).rounded(6).border(1).border_color(t.border)
     // Solid: T3's glass blurs what's behind it, which a mod can't, and a terminal's text would show through.
     .bg(t.chrome).shadow_xl().text_size(12).line_height("16px").opacity(shown ? 1 : 0).left(shown ? 0 : from).transition("opacity", detailsFade).transition("left", detailsFade)
+    .when(shown, (el) => el.on_mouse_move((e) => detailsCardAt(view, key, e)))
     .child(div().min_w(0).when(!wrap, el => el.truncate()).line_height(1.25).font_medium().text_color(t.foreground).child(title))
     .child(v_flex().pl(2).gap(6).children(lines.filter(Boolean)));
 }
