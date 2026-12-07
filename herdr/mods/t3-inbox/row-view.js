@@ -42,6 +42,17 @@ export function inboxRowView(view, t, model, actions, drag) {
     const [icon, color] = CI_LOOK[state];
     return svg(`mods/t3-inbox/icons/${icon}.svg`).size(12).flex_none().text_color(color);
   };
+  // GitHub's PR icons and colors: green open, gray draft, purple merged, red closed.
+  const PR_LOOK = { open: ["git-pull-request", t.ansi2], draft: ["git-pull-request-draft", t.muted], merged: ["git-merge", t.ansi5], closed: ["git-pull-request-closed", t.ansi1] };
+  const prIcon = (state) => {
+    const [icon, color] = PR_LOOK[state];
+    return svg(`mods/t3-inbox/icons/octicon-${icon}.svg`).size(12).flex_none().text_color(color);
+  };
+  // A hover card line that opens a GitHub page, then takes the card down; plain text without one.
+  const webLine = (id, url, mark, text) => !url ? detailsLine(t, mark, text) : div().id(id).role("link").accessibility_label(`${text}. Open on GitHub`).cursor_pointer()
+    .hover((s) => s.underline())
+    .on_click((_e, cx) => { cx.stop_propagation(); openCi(url); detailsFor(view, null, cx); cx.notify(); })
+    .child(detailsLine(t, mark, text));
   const ciMark = (a, ci, ghost) => {
     const mark = ciIcon(ci.state);
     if (ghost || !ci.url) return div().flex_none().ml(4).child(ghost ? mark : tipMark(view, t, `ci-${a.address}`, ci.label, div().role("image").accessibility_label(ci.label).child(mark), { delay }));
@@ -96,18 +107,15 @@ export function inboxRowView(view, t, model, actions, drag) {
   const details = (a) => {
     const fact = facts(a), { machine, branch, hasError } = fact, pic = programIcon(a.program, 12, t.muted);
     // The card's own request keeps it fresh: the hover card only reads.
-    const ci = builds.get(fact, false);
+    const ci = builds.get(fact, false), pr = builds.pr(fact);
     const up = view.details === a.address || view.detailsOut === a.address;
     return Popup.new(`details-${a.address}`, div()).absolute().top(-1).right(-1).size(1)
       .when(up && !view.napMenu && !dragging && !view.sweep?.moved, (pop) => pop.content(detailsCard(view, t, a.address, title(a), [
         a.space_name && detailsLine(t, avatar(a.space, a.space_name, 12), a.space_name),
         machine && detailsLine(t, svg("mods/t3-inbox/icons/server.svg").size(12).flex_none().text_color(t.muted), machine),
         branch && detailsLine(t, gitMark(), branch),
-        ci && (ci.url ? div().id(`details-ci-${a.address}`).role("link").accessibility_label(`${ci.label}. Open on GitHub`).cursor_pointer()
-          .hover((s) => s.underline())
-          .on_click((_e, cx) => { cx.stop_propagation(); openCi(ci.url); detailsFor(view, null, cx); cx.notify(); })
-          .child(detailsLine(t, ciIcon(ci.state), ci.label))
-          : detailsLine(t, ciIcon(ci.state), ci.label)),
+        pr && webLine(`details-pr-${a.address}`, pr.url, prIcon(pr.state), `#${pr.number} ${pr.title}`),
+        ci && webLine(`details-ci-${a.address}`, ci.url, ciIcon(ci.state), ci.label),
         pic && detailsLine(t, div().flex_none().opacity(0.6).child(pic), a.program.name),
         hasError && h_flex().gap(8).items_center().text_color(t.ansi1).child(statusMark("mods/t3-inbox", t, "error")).child("Error occurred"),
       ], { hide: Boolean(view.hot) || view.detailsHold === a.address }).ml(4)));

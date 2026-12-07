@@ -54,6 +54,12 @@ Herdr replaces tmux. Terminal look matches Ghostty (`~/.dotfiles/ghostty/config`
   Mac; https only. A check's job link (`/actions/runs/<id>/job/<id>`) is cut to the run's summary
   page; run URLs already are one. The row's hover card shows the same icon and label under the
   branch; a click there opens the same page and closes the card.
+- Local change: the hover card shows the branch's PR above the CI line: `#N title`, a click opens
+  it. `gh pr view --json number,title,url,state,isDraft` (gh picks the branch's latest PR, closed
+  and merged too) in `ci.js` (`prFacts`, frame `pr()`), asked with the checks; no PR skips
+  `gh pr checks`. Icons: GitHub Octicons 19.43.0 (MIT, credit in each file)
+  `t3-inbox/icons/octicon-{git-pull-request,git-pull-request-draft,git-merge,git-pull-request-closed}.svg`;
+  green open (ansi2), gray draft (muted), purple merged (ansi5), red closed (ansi1).
 - Local change: the Inbox hover card stays up while the pointer is on it (`t3-inbox/details.js`:
   `detailsLeft`, card box from its on_mouse_move, `LEAVE_GRACE` 250 ms off both row and card
   before it goes, for the gap). Row leave calls `detailsLeft`, not `detailsFor(null)`. No URL: the mark is not clickable. Press and click stop at the mark (no drag,

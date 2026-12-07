@@ -28,6 +28,16 @@ export const fromCheck = (c) => ({
   url: runPage(webUrl(c.link)),
 });
 
+/**
+ * `gh pr view` JSON as the hover card's PR line: its state as GitHub's icons tell them apart.
+ * @returns {{ number: number, title: string, url: string | null, state: "open" | "draft" | "merged" | "closed" } | null}
+ */
+export function prFacts(pr) {
+  if (!Number.isInteger(pr?.number)) return null;
+  const state = pr.state === "MERGED" ? "merged" : pr.state === "CLOSED" ? "closed" : pr.isDraft ? "draft" : "open";
+  return { number: pr.number, title: String(pr.title ?? ""), url: webUrl(pr.url), state };
+}
+
 /** Opens a mark's page in the default browser, on this Mac whatever machine the card is on. */
 export function openCi(url) {
   if (webUrl(url)) exec("open", [url]).catch(() => {});
@@ -85,18 +95,26 @@ export function inboxCi() {
     } catch { return null; }
   }
 
-  // The head on every visit; the checks only when the head moved or their answer is due.
+  // The branch's PR, open or not (gh picks the latest); null without one.
+  async function pullRequest({ on, cwd }) {
+    const r = await exec("gh", ["pr", "view", "--json", "number,title,url,state,isDraft"], { cwd, on, timeout: TIMEOUT });
+    return r.code === 0 ? prFacts(JSON.parse(r.stdout)) : null;
+  }
+
+  // The head on every visit; the PR and checks only when the head moved or their answer is due.
   async function probe(p) {
     const now = Date.now();
     const sha = await head(p).catch(() => null);
-    if (!sha) return { mark: null, sha: null, runsUntil: 0 };
-    if (sha === p.sha && p.runsUntil > now) return { mark: p.mark, sha, runsUntil: p.runsUntil };
-    const checks = await required(p).catch(() => null);
+    if (!sha) return { mark: null, pr: null, sha: null, runsUntil: 0 };
+    if (sha === p.sha && p.runsUntil > now) return { mark: p.mark, pr: p.pr, sha, runsUntil: p.runsUntil };
+    const pr = await pullRequest(p).catch(() => null);
+    // No PR, no required checks to ask for.
+    const checks = pr ? await required(p).catch(() => null) : null;
     const list = checks ?? await runs(p, sha).catch(() => null);
-    if (!list) return { mark: null, sha, runsUntil: now + FAILED_FRESH };
+    if (!list) return { mark: null, pr, sha, runsUntil: now + FAILED_FRESH };
     const mark = ciSummary(list, checks ? { noun: "Required checks", unit: "check" } : { noun: "CI", unit: "run" });
     // Nothing said yet may be a push GitHub hasn't started on: ask again soon.
-    return { mark, sha, runsUntil: now + (!mark || mark.state === "running" ? RUNNING_FRESH : SETTLED_FRESH) };
+    return { mark, pr, sha, runsUntil: now + (!mark || mark.state === "running" ? RUNNING_FRESH : SETTLED_FRESH) };
   }
 
   function drain(cx) {
@@ -115,9 +133,10 @@ export function inboxCi() {
             p.until = Date.now() + HEAD_FRESH;
             p.sha = found?.sha ?? null;
             p.runsUntil = found?.runsUntil ?? 0;
-            const mark = found?.mark ?? null;
-            if (p.mark?.label === mark?.label && p.mark?.url === mark?.url) continue;
+            const mark = found?.mark ?? null, pr = found?.pr ?? null;
+            if (JSON.stringify([p.mark, p.pr]) === JSON.stringify([mark, pr])) continue;
             p.mark = mark;
+            p.pr = pr;
             cx.notify();
           }
         } finally { lanes.delete(on); }
@@ -137,12 +156,17 @@ export function inboxCi() {
           if (need) requests.set(key, { on, cwd });
           return places.get(key)?.mark ?? null;
         },
+        // The branch's PR, read only: the card's own get keeps it fresh.
+        pr({ machine: on, cwd, branch }) {
+          if (!branch || !cwd || closed || checking()) return null;
+          return places.get(placeKey(on, cwd, branch))?.pr ?? null;
+        },
         flush(cx) {
           if (closed || checking()) return;
           wanted = new Set(requests.keys());
           const now = Date.now();
           for (const [key, p] of places) if (!ready(p.on) || (!wanted.has(key) && (p.pending || p.until <= now))) places.delete(key);
-          for (const [key, at] of requests) if (!places.has(key)) places.set(key, { key, ...at, until: 0, pending: false, mark: null, sha: null, runsUntil: 0 });
+          for (const [key, at] of requests) if (!places.has(key)) places.set(key, { key, ...at, until: 0, pending: false, mark: null, pr: null, sha: null, runsUntil: 0 });
           if (!timer && [...places.values()].some((p) => !lanes.has(p.on) && due(p))) timer = cx.timer.after(0, drain);
         },
       };
