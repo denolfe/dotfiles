@@ -1,5 +1,5 @@
-// Actions, as T3 Code's run button: commands you start with one click, kept in shared state. In a bar it draws "▶ Dev | ▾";
-// the menu, the editor and Details (cmd-shift-b) are this mod opened as overlays.
+// Actions, as T3 Code's run button: commands you start with one click, kept in shared state. In a bar it draws "▶ Dev | ▾",
+// or with props.details "[editor] Open | ▾" (bar-open.js); the menu, the editor and Details (cmd-shift-b) are this mod opened as overlays.
 import { View, div } from "gpui-kit";
 import { h_flex, v_flex, InputState, Input } from "gpui-base";
 import { theme, run, openOverlay, closeOverlay, props, setShared, spaces, settings, nextCommand, shared } from "herdr";
@@ -7,8 +7,8 @@ import { glow } from "./tip.js";
 import { stopsInit, stopsEnd, stop, focusRoot, onStop } from "./focus.js";
 import { KEY } from "./store.js";
 import { button, radiusOf } from "./button.js";
-import { trigger } from "./trigger.js";
-import { toggleDetails, dismissDetails, layerClosed, openedDetails, MENU_CLOSED, DETAILS_CLOSED } from "./details-popup.js";
+import { barOpen, initBarOpen } from "./bar-open.js";
+import { toggleDetails, dismissDetails, layerClosed, MENU_CLOSED } from "./details-popup.js";
 import { initDetails, detailsView, openInMenu, directoryMenu, detailsItemsMenu } from "./workspace-details.js";
 import { initRangeMenu, rangeMenu, closeRangeMenu, initCommits, commitsMenu } from "./review-details.js";
 import { MOD, ICONS, icon, lit, state, barControl, openBarMenu, initMenu, actionsMenu } from "./actions.js";
@@ -136,6 +136,7 @@ export default class Actions extends View {
     if (overlay === "review-scope") { stopsInit(this, cx, "modal"); initRangeMenu(this, cx); }
     if (overlay === "review-commits") { stopsInit(this, cx, "modal"); initCommits(this); }
     if (!overlay) stopsInit(this, cx);
+    if (!overlay && props()?.details) initBarOpen(cx);
     // The bar's copy answers Delete's dialog and opens the demo's standalone menu at explicit chevron bounds.
     if (!overlay) cx.spawn(async (cx) => {
       for (;;) {
@@ -178,8 +179,7 @@ export default class Actions extends View {
       // Home has no project to run them in.
       .when(!home || !spaces().some(s => s.active && s.id === home), el => el.child(h_flex().id("actions-fit").flex_none().pr(props()?.details ? 0 : 8).items_center().on_size_change((size) => this.fit(size))
         .when(!props()?.details, el => el.child(barControl(this, theme(), stopPress)))
-        .when(Boolean(props()?.details), el => el.child(trigger(this, theme(), "details-toggle", { icon: "mods/t3-actions/icons/square-menu.svg", label: "Details",
-          action: "t3-tabs.details", below: true, open: Boolean(openedDetails()), closed: DETAILS_CLOSED, onOpen: (b) => toggleDetails(b) }))))));
+        .when(Boolean(props()?.details), el => el.child(barOpen(this, theme(), stopPress))))));
   }
 
   // With the block's id in props.block, it sizes that block to the control: layout.resize, which Herdr keeps with the

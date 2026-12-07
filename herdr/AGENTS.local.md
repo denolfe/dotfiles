@@ -80,6 +80,10 @@ Herdr replaces tmux. Terminal look matches Ghostty (`~/.dotfiles/ghostty/config`
   (`ownerAvatar` in `project.js`, 7 identical copies in t3-*; edit t3-inbox, then cp).
   Origin's owner -> curl github.com/<owner>.png?size=96 from this Mac, kept in
   cache/t3-icons by content hash. In memory: 1 day per owner, 1 h after a failure.
+- Local change: the top bar's Details button is a split "[editor] Open | ⌄" (`t3-actions/bar-open.js`,
+  drawn when the block has `props.details`). Open sends the tab's work folder to `t3.openTarget`
+  (the editor Files/Details last picked; Finder if not installed) through `openDirectory`, now
+  exported from `workspace-details.js`. Dimmed on a remote machine or with no folder. ⌄ = Details.
 - `herdr-app check` does not render Inbox rows: a bad row call (`flex_shrink()` without
   a number) passed check and crashed the sidebar. Always screenshot after row edits.
 - Why a fade: spin(), loop() on size/position and every native motion run at about

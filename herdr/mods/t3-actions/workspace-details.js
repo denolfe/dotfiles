@@ -107,7 +107,7 @@ export function detailsItemsMenu(view) {
     .child(row("details-items-reset", DETAILS_ITEMS.length, "Reset to default", { disabled: !dirty })));
 }
 
-async function openDirectory(name, source) {
+export async function openDirectory(name, source) {
   if (!sourceOkay(source) || source.machine || !source.folder) return;
   const opened = await openTarget(name, source.folder, () => sourceOkay(source));
   if (opened) setShared(KEY.openTarget, opened);
