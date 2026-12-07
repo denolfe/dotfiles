@@ -42,6 +42,16 @@ Herdr replaces tmux. Terminal look matches Ghostty (`~/.dotfiles/ghostty/config`
   frame/flush cache as worktree.js, 10 s fresh), wired in `t3-inbox/main.js` (init, close,
   search flush) and `row-view.js` (`tracking`, `driftMark`, flushCheckouts).
   Each hidden at 0 or without an upstream.
+- Changes tab: munza/herdr-mods `better-changes` 2.7.0 (commit 35425e6, Apache-2.0) in the
+  panel stack (`changes` block). Local changes: mod.json `place: none` (with `right`, Herdr
+  docks a second copy into every layout on first load), `limits.files: 200`.
+  Why 200: its list is not virtual, so every row draws each render. ~740+ rows (this repo:
+  605 unpushed + untracked node_modules) ran past Herdr's JS time limit: "could not be
+  re-rendered: interrupted". 200 per group (~400 rows) draws.
+- Local change (re-apply after a t3 update): Changes is a t3 panel page like Review:
+  `OWN_SLOTS` in the 4 identical `t3-*/panel.js`, `PAGES` and the + menu (key g) in
+  `t3-chrome/main.js`, `t3-tabs.changes` in `t3-tabs/main.js`, icon `t3-chrome/icons/git-commit.svg`
+  (Lucide). Keys: cmd-shift-g = t3-tabs.changes (was Review; not installed), mod:better-changes cmd-t.
 - `herdr-app check` does not render Inbox rows: a bad row call (`flex_shrink()` without
   a number) passed check and crashed the sidebar. Always screenshot after row edits.
 - Why a fade: spin(), loop() on size/position and every native motion run at about

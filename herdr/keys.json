@@ -86,7 +86,7 @@
   },
   "layout:herdr-t3": {
     "cmd-b": "t3-tabs.toggle-sidebar", "cmd-shift-l": "t3-tabs.sidebar", "cmd-shift-b": "t3-tabs.details",
-    "cmd-shift-e": "t3-tabs.files", "cmd-shift-g": "t3-tabs.review", "cmd-alt-b": "t3-tabs.panel",
+    "cmd-shift-e": "t3-tabs.files", "cmd-shift-g": "t3-tabs.changes", "cmd-alt-b": "t3-tabs.panel",
     "cmd-shift-s": "t3-tabs.settle", "cmd-shift-z": "t3-tabs.undo", "cmd-p": "mod.open:t3-picker",
     "cmd-shift-r": "t3-tabs.cleanup", "ctrl-alt-r": "t3-tabs.cleanup",
     "cmd-]": "t3-tabs.next", "cmd-[": "t3-tabs.prev",
@@ -123,5 +123,6 @@
   "mod:prompt": {"cmd-w": "overlay.close", "ctrl-alt-shift-x": "overlay.close", "cmd-shift-w": "overlay.close", "ctrl-alt-x": "overlay.close"},
   "mod:machine-add": {"cmd-w": "overlay.close", "ctrl-alt-shift-x": "overlay.close", "cmd-shift-w": "overlay.close", "ctrl-alt-x": "overlay.close"},
   "mod:worktree": {"cmd-w": "overlay.close", "ctrl-alt-shift-x": "overlay.close", "cmd-shift-w": "overlay.close", "ctrl-alt-x": "overlay.close"},
+  "mod:better-changes": {"cmd-t": "t3-chrome.surface-menu"},
   "mod:t3-files": {"cmd-t": "t3-chrome.surface-menu", "cmd-w": "t3-files.close", "ctrl-alt-shift-x": "t3-files.close", "cmd-shift-w": "t3-files.close:menu", "ctrl-alt-x": "t3-files.close:menu"}
 }
