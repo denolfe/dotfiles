@@ -1,5 +1,5 @@
 // A space's mark, as T3 Code's sidebar draws a project (ProjectFavicon): the project's own icon when it has
-// one, else a monogram tinted with a color its name picks.
+// one, else its GitHub owner's avatar, else a monogram tinted with a color its name picks.
 import { image, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { checking, exec, readTextFile, appHome, settings, shared, setShared, spaces, panes, run } from "herdr";
@@ -116,14 +116,43 @@ async function finishLook(on, root, hit) {
     // Inside the folder only, as T3 keeps it.
     if (href && !href.split("/").includes("..")) hit = await first([`public/${href}`, href]);
   }
-  if (!hit) return null;
+  if (!hit) return ownerAvatar(on, root);
   const dot = hit.lastIndexOf(".");
   const ext = dot > hit.lastIndexOf("/") ? hit.slice(dot).toLowerCase() : "";
   if (!ICON_EXTS.has(ext)) return null;
   const r = await exec("sh", ["-c", 'base64 < "$1"', "sh", hit], { cwd: root, on });
   if (r.code !== 0) return null;
-  const bytes = Buffer.from(r.stdout.replace(/\s+/g, ""), "base64");
-  // Named by its content: a changed icon is a new file, so nothing keeps showing the old one.
+  return keepIcon(Buffer.from(r.stdout.replace(/\s+/g, ""), "base64"), ext);
+}
+
+// A repo with no icon of its own: its GitHub owner's avatar. Fetched here, not on the space's machine, at most once a day
+// per owner, as every repo of that owner shares it; a failed fetch waits an hour.
+const AVATAR_FRESH = 86_400_000, AVATAR_RETRY = 3_600_000;
+const AVATAR_EXTS = { "image/png": ".png", "image/jpeg": ".jpg", "image/gif": ".gif", "image/webp": ".webp" };
+const avatars = () => (globalThis.t3OwnerAvatars ??= new Map()); // owner -> { until, icon }
+async function ownerAvatar(on, root) {
+  const origin = await exec("git", ["--no-optional-locks", "remote", "get-url", "origin"], { cwd: root, on });
+  const owner = origin.code === 0 ? /github\.com[:/]+([A-Za-z0-9-]+)\//i.exec(origin.stdout.trim())?.[1] : null;
+  if (!owner) return null;
+  const kept = avatars().get(owner);
+  if (kept && Date.now() < kept.until) return kept.icon;
+  const icon = await fetchAvatar(owner).catch(() => null);
+  avatars().set(owner, { until: Date.now() + (icon ? AVATAR_FRESH : AVATAR_RETRY), icon });
+  return icon;
+}
+
+async function fetchAvatar(owner) {
+  await fs.mkdir(`${appHome()}/cache/t3-icons`, { recursive: true });
+  const tmp = `${appHome()}/cache/t3-icons/avatar-${owner}.download`;
+  const r = await exec("curl", ["-fsSL", "--max-time", "10", "-o", tmp, "-w", "%{content_type}", `https://github.com/${owner}.png?size=96`]);
+  const ext = r.code === 0 ? AVATAR_EXTS[r.stdout.trim().split(";")[0].toLowerCase()] : undefined;
+  const bytes = ext ? await fs.readFile(tmp) : null;
+  await fs.unlink(tmp).catch(() => {});
+  return bytes ? keepIcon(bytes, ext) : null;
+}
+
+// Named by its content: a changed icon is a new file, so nothing keeps showing the old one.
+async function keepIcon(bytes, ext) {
   const name = `cache/t3-icons/${createHash("sha256").update(bytes).digest("hex").slice(0, 16)}${ext}`;
   if (!(await fs.exists(`${appHome()}/${name}`))) {
     await fs.mkdir(`${appHome()}/cache/t3-icons`, { recursive: true });

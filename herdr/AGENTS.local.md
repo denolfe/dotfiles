@@ -52,6 +52,10 @@ Herdr replaces tmux. Terminal look matches Ghostty (`~/.dotfiles/ghostty/config`
   `OWN_SLOTS` in the 4 identical `t3-*/panel.js`, `PAGES` and the + menu (key g) in
   `t3-chrome/main.js`, `t3-tabs.changes` in `t3-tabs/main.js`, icon `t3-chrome/icons/git-commit.svg`
   (Lucide). Keys: cmd-shift-g = t3-tabs.changes (was Review; not installed), mod:better-changes cmd-t.
+- Local change: a space mark with no icon in its repo shows the GitHub owner's avatar
+  (`ownerAvatar` in `project.js`, 7 identical copies in t3-*; edit t3-inbox, then cp).
+  Origin's owner -> curl github.com/<owner>.png?size=96 from this Mac, kept in
+  cache/t3-icons by content hash. In memory: 1 day per owner, 1 h after a failure.
 - `herdr-app check` does not render Inbox rows: a bad row call (`flex_shrink()` without
   a number) passed check and crashed the sidebar. Always screenshot after row edits.
 - Why a fade: spin(), loop() on size/position and every native motion run at about
