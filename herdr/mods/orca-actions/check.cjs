@@ -38,7 +38,7 @@ const theme = new Proxy({ foreground: "#f4f4f6", dim: "#77777f", border: "#2a2a3
 const fields = [];
 const env = {
   View: class {}, div: () => element(), h_flex: () => element("h"), v_flex: () => element("v"),
-  svg: (source) => element("svg", source), Input: { new: () => element("input") }, HoverCard: { new: (id) => element("hovercard").id(id) },
+  svg: (source) => element("svg", source), image: (source) => element("image", source), Input: { new: () => element("input") }, HoverCard: { new: (id) => element("hovercard").id(id) },
   InputState: { new: ({ value }) => { const f = { text: value, on() {}, value: () => f.text, focus() {} }; fields.push(f); return f; } },
   theme: () => theme, settings: () => ({ zoom }), home: () => "/home/me", keys: () => [], window: () => ({ platform: "macos" }),
   shared: (key) => state[key], setShared: (key, value) => { state[key] = value; },
@@ -61,24 +61,19 @@ const load = (props = {}) => {
 // Every icon it names is on disk.
 for (const name of JSON.parse(/const ICONS = (\[[^\]]+\])/.exec(source)[1])) assert.ok(fs.existsSync(path.join(__dirname, `action-${name}.svg`)), `icon on disk: ${name}`);
 
-// None yet: "Add action", outlined, brightening with its icon on hover; it opens the editor.
+// "[VS Code] Open | ▾" in one outline, a rule between, actions or not; Open brightens on hover and asks open-vscode.
 const bar = load({ block: "actions" });
-assert.ok(find(bar.render(), "action-add").style.border, "outlined, as a control on its own in any bar");
-assert.equal(find(bar.render(), "action-add").style.text_color, theme.dim);
-fire(find(bar.render(), "action-add"), "on_hover", true, cx);
-assert.equal(find(bar.render(), "action-add").style.text_color, theme.foreground, "its icon brightens with its text");
-fire(find(bar.render(), "action-add"), "on_click", {}, cx);
-assert.deepEqual(plain(overlays.at(-1)), { mod: "orca-actions", kind: "dialog", width: 440, height: 410, props: { actions: "edit", id: null } });
-
-// Some: "▶ Dev | ▾" in one outline, a rule between.
-state["orca-actions"] = { list: [{ id: "a", name: "Dev", command: "bun dev" }, { id: "b", name: "Test", command: "bun test", place: "right", cwd: "~/x" }] };
 const control = find(bar.render(), "actions");
-assert.ok(control.style.border);
-assert.deepEqual(control.items.map(n => typeof n.key === "string" ? n.key : n.kind), ["tip-action-run", "div", "tip-action-more"]);
+assert.ok(control.style.border, "outlined, as a control on its own in any bar");
+assert.deepEqual(control.items.map(n => typeof n.key === "string" ? n.key : n.kind), ["tip-action-open", "div", "tip-action-more"]);
 assert.equal(find(control, "tip-action-more").style.anchor, "top_center", "the top bar has no room above: its label opens below");
-assert.deepEqual(strings(find(control, "action-run")), ["Dev"]);
-fire(find(control, "action-run"), "on_click");
-assert.deepEqual(calls.at(-1), ["terminal.open", { argv: ["sh", "-c", "bun dev"], name: "Dev", place: "tab", folder: "/repo" }]);
+assert.deepEqual(strings(find(control, "action-open")), ["Open"]);
+assert.equal(find(bar.render(), "action-open").style.text_color, theme.dim);
+fire(find(bar.render(), "action-open"), "on_hover", true, cx);
+assert.equal(find(bar.render(), "action-open").style.text_color, theme.foreground, "its text brightens on hover");
+fire(find(bar.render(), "action-open"), "on_click");
+assert.deepEqual(calls.at(-1), ["mod.open", { name: "open-vscode" }]);
+state["orca-actions"] = { list: [{ id: "a", name: "Dev", command: "bun dev" }, { id: "b", name: "Test", command: "bun test", place: "right", cwd: "~/x" }] };
 // The menu hangs from the bar under the press; with none (assistive tech), at the pointer.
 fire(find(bar.render(), "action-more"), "on_click", {}, cx);
 assert.equal(overlays.at(-1).at, undefined);
@@ -87,11 +82,12 @@ fire(find(bar.render(), "action-more"), "on_click", {}, cx);
 assert.deepEqual(plain(overlays.at(-1).at), { x: 992, y: 40 * zoom });
 assert.equal(overlays.at(-1).mod, "orca-actions");
 
-// The menu: a row runs its action and makes it the one ▶ runs; a gear edits it.
+// The menu: a row runs its action; a gear edits it.
 const menu = load({ actions: "menu" });
+fire(find(menu.render(), "action-a"), "on_click");
+assert.deepEqual(calls.at(-1), ["terminal.open", { argv: ["sh", "-c", "bun dev"], name: "Dev", place: "tab", folder: "/repo" }]);
 fire(find(menu.render(), "action-b"), "on_click");
 assert.deepEqual(calls.at(-1), ["terminal.open", { argv: ["sh", "-c", "bun test"], name: "Test", place: "right", folder: "/home/me/x" }]);
-assert.deepEqual(strings(find(bar.render(), "action-run")), ["Test"]);
 fire(find(menu.render(), "edit-a"), "on_click", {}, cx);
 assert.deepEqual(plain(overlays.at(-1).props), { actions: "edit", id: "a" });
 
@@ -119,18 +115,13 @@ assert.deepEqual(calls, [["layout.resize", { id: "actions", px: 100 }]]);
 fire(find(load().render(), "actions-fit"), "on_size_change", { width: 220 });
 assert.equal(calls.length, 1);
 // Local fit: the root paints the bar's chrome (orca-2); the control itself stays unfilled.
-assert.ok([find(bar.render(), "actions"), find(bar.render(), "action-run")].every(n => !n.style.bg), "no fill at rest: the bar's own background shows");
+assert.ok([find(bar.render(), "actions"), find(bar.render(), "action-open")].every(n => !n.style.bg), "no fill at rest: the bar's own background shows");
 
 // In a narrow bar the icon stands alone; the hover label and the accessibility label keep the name.
 state["bar.compact"] = true;
-assert.deepEqual(strings(find(bar.render(), "action-run")), []);
-assert.equal(find(bar.render(), "action-run").style.accessibility_label, "Run Test");
+assert.deepEqual(strings(find(bar.render(), "action-open")), []);
+assert.equal(find(bar.render(), "action-open").style.accessibility_label, "Open in VS Code");
 assert.ok(find(bar.render(), "action-more"), "the menu stays");
-const added = state["orca-actions"];
-state["orca-actions"] = { list: [] };
-assert.deepEqual(strings(find(bar.render(), "action-add")), []);
-assert.equal(find(bar.render(), "action-add").style.accessibility_label, "Add action");
-state["orca-actions"] = added;
 delete state["bar.compact"];
 
 (async () => {
@@ -171,5 +162,5 @@ delete state["bar.compact"];
   await new Promise((resolve) => setImmediate(resolve));
   assert.deepEqual(plain(state["orca-actions"].list.map((a) => a.id)), ["a2"]);
 
-  console.log("ok: Add action and ▶ | ▾ outlined, run, menu under the press and by keys, editor saves, Delete asks, the block sized to fit");
+  console.log("ok: Open | ▾ outlined, Open asks open-vscode, menu runs actions, menu under the press and by keys, editor saves, Delete asks, the block sized to fit");
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -9,3 +9,5 @@ This mod is `t3-actions` from [JinJieBeWater/herdr-t3](https://github.com/JinJie
   `list.js` and its other icons are not included.
 - Renamed `orca-actions` in this dotfiles copy (folder, `MOD`, shared key, layout block), so it can
   stand beside herdr-t3's own `t3-actions`.
+- The bar's main button is "[VS Code] Open" (the open-vscode mod, as cmd-g; `vscode.svg` from herdr-t3's
+  t3-actions), not the last-run action; ▾ keeps the actions menu. `check.cjs` follows.

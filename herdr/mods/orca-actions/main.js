@@ -1,7 +1,7 @@
 // Adapted from t3-actions in JinJieBeWater/herdr-t3 (https://github.com/JinJieBeWater/herdr-t3), Apache-2.0; modified here.
 // Actions, as T3 Code's run button: commands you start with one click, kept in shared state.
-// In a bar it draws "▶ Dev | ▾", sized to fit its block; the menu and the editor are this mod opened as overlays.
-import { View, div, svg } from "gpui-kit";
+// In a bar it draws "[VS Code] Open | ▾", sized to fit its block; the menu and the editor are this mod opened as overlays.
+import { View, div, image, svg } from "gpui-kit";
 import { h_flex, v_flex, InputState, Input } from "gpui-base";
 import { theme, run, openOverlay, closeOverlay, props, shared, setShared, home, focused, panes, spaces, settings, nextCommand } from "herdr";
 import { tip } from "./tip.js";
@@ -23,7 +23,6 @@ const lit = (view, id, color = theme().dim) => (view.hot === id ? theme().foregr
 
 // { list: [{ id, name, command, icon, place, cwd }], last: id }
 const state = () => shared(KEY) ?? { list: [] };
-const primary = ({ list, last }) => list.find(a => a.id === last) ?? list[0];
 const editor = (id) => openOverlay({ mod: MOD, kind: "dialog", width: 440, height: 410, props: { actions: "edit", id } });
 
 // A menu hangs from the bar (40px, as Herdr T3's tab bar) under the click, not on the pointer, where it would cover the bar; the app keeps it in the window.
@@ -46,20 +45,16 @@ function deleteAction(id) {
   setShared(KEY, { ...s, list: s.list.filter(x => x.id !== id) });
 }
 
-// The bar's control: "▶ Dev | ▾", or "Add action" before there is one. Outlined, not filled: a fill would read as an active tab.
+// The bar's control: "[VS Code] Open | ▾". Open is the open-vscode mod (cmd-g): the focused terminal's folder, a remote
+// one through Remote - SSH; ▾ is the actions menu. Outlined, not filled: a fill would read as an active tab.
 function control(view, t, stop) {
   // A narrow bar's layout sets it (Herdr T3's bar-measure): the icon alone, the name left to the hover label. Unset, the full control.
-  const s = state(), main = primary(s), compact = shared("bar.compact");
-  const box = (id) => h_flex().id(id).h(24).flex_none().items_center().rounded(6).border(1).border_color(t.border).text_size(12).on_mouse_down("left", stop);
-  if (!main) return tip(view.hot, t, "action-add", "Add action", box("action-add").px(8).gap(8).text_color(lit(view, "action-add")).hover(st => st.bg(t.hover)).on_hover(glow(view, "action-add"))
-    // The dialog covers it, before the pointer can report leaving it.
-    .role("button").accessibility_label("Add action").on_click((_e, cx) => { view.hot = null; editor(null); cx.notify(); })
-    .child(icon("play").size(14)).when(!compact, el => el.child("Add action")), { below: true });
-  return box("actions").text_color(t.dim)
+  const s = state(), compact = shared("bar.compact");
+  return h_flex().id("actions").h(24).flex_none().items_center().rounded(6).border(1).border_color(t.border).text_size(12).on_mouse_down("left", stop).text_color(t.dim)
     // 22, the outline's inside: a hover card's wrapper has no height for h_full to fill.
-    .child(tip(view.hot, t, "action-run", `Run ${main.name}`, h_flex().id("action-run").h(22).px(8).gap(8).items_center().rounded_l(6).text_color(lit(view, "action-run")).hover(st => st.bg(t.hover)).on_hover(glow(view, "action-run"))
-      .role("button").accessibility_label(`Run ${main.name}`).on_click(() => runAction(main))
-      .child(icon(main.icon).size(14)).when(!compact, el => el.child(div().max_w(140).truncate().child(main.name))), { below: true }))
+    .child(tip(view.hot, t, "action-open", "Open in VS Code", h_flex().id("action-open").h(22).px(8).gap(8).items_center().rounded_l(6).text_color(lit(view, "action-open")).hover(st => st.bg(t.hover)).on_hover(glow(view, "action-open"))
+      .role("button").accessibility_label("Open in VS Code").on_click(() => run("mod.open", { name: "open-vscode" }))
+      .child(image(`mods/${MOD}/vscode.svg`).size(14).flex_none()).when(!compact, el => el.child("Open")), { below: true }))
     .child(div().w(1).h(14).flex_none().bg(t.border))
     .child(tip(view.hot, t, "action-more", "Actions", div().id("action-more").h(22).px(5).flex().items_center().rounded_r(6).text_color(lit(view, "action-more")).hover(st => st.bg(t.hover)).on_hover(glow(view, "action-more"))
       .role("button").accessibility_label("Actions").on_click((_e, cx) => {

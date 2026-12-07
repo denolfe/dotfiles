@@ -101,6 +101,10 @@ Herdr replaces tmux. Terminal look matches Ghostty (`~/.dotfiles/ghostty/config`
 - Switch: `herdr-app do layout.switch --name orca`; back: `--name herdr-t3`.
 - Local change: orca's `t3-actions` is `orca-actions` (folder, `MOD`/shared key, layout block),
   as herdr-t3 has its own `t3-actions`. Credit lines keep the source name. See its CHANGES.md.
+- Local change: orca-actions' bar is "[VS Code] Open | ⌄": Open runs `mod.open open-vscode` (the
+  cmd-g mod: focused terminal's folder, a remote one through Remote - SSH); ⌄ keeps the actions
+  menu (run, edit, Add action). The last-run action no longer drives the button. `check.cjs`
+  updated (`node mods/orca-actions/check.cjs`).
 - Local change: `desktop-notifications` mod.json `place: none` (was `bottom`): Herdr would dock
   it into every layout on first load. orca.json has its own 0px block for it.
 - Keys: all of orca's keys are in `layout:orca`, also its `global` ones (cmd-n new worktree,
