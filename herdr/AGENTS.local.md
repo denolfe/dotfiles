@@ -29,6 +29,16 @@ Herdr replaces tmux. Terminal look matches Ghostty (`~/.dotfiles/ghostty/config`
   (through the link), so those lines can show as diffs.
 - Upstream says mod SVGs fail through symlinks. Tested false here for linked mod folders:
   a new SVG drew from a linked folder.
+- Local change (re-apply after an update): the working mark is a dot pulsing in
+  opacity 0.3-1 every 2600 ms (`WORKING_PULSE`) in every `t3-*/status-mark.js`
+  (7 identical copies). Upstream draws a still dashed circle.
+- Local change: the Inbox Working pill (`workingPill` in `t3-inbox/row-view.js`) shows
+  only the time, then that dot at the far right; no "Working" word.
+- Why a fade: spin(), loop() on size/position and every native motion run at about
+  30 fps, so anything that turns or moves looks choppy. Opacity changes show no steps.
+- Working color: themes/dark-plus.json `colors.working` = ansi2 #0dbc79 (derived was yellow).
+  It applies in every layout.
+- Edits to linked mod files may not show until a reload: switch to main and back.
 - Back to the shipped layout: `herdr-app do layout.switch '{"name":"main"}'`.
 
 ## Terminal look (settings.json), measured against Ghostty screenshots

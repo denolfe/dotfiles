@@ -117,7 +117,12 @@ export function inboxRowView(view, t, model, actions, drag) {
     // changed. The time is monospace children, one per part, so a monospace space doesn't open "1h 5m" wider than the gaps.
     const pill = (color, mark, label, time) => h_flex().id(`state-${a.address}`).h(20).gap(4).flex_none().items_center().font_medium().text_color(color)
       .child(mark).child(div().child(label))
-      .when(Boolean(time), (el) => el.children(time.split(" ").map((part) => div().font_family(settings().font_family ?? "JetBrains Mono").child(part))));
+      .when(Boolean(time), (el) => el.children(timeParts(time)));
+    // Working says only how long, with its dot at the far right where the eye finds it down the list.
+    const workingPill = (time) => h_flex().id(`state-${a.address}`).h(20).gap(4).flex_none().items_center().font_medium().text_color(t.working)
+      .when(Boolean(time), (el) => el.children(timeParts(time)))
+      .child(statusMark("mods/t3-inbox", t, "working", 16));
+    const timeParts = (time) => time.split(" ").map((part) => div().font_family(settings().font_family ?? "JetBrains Mono").child(part));
     // It wakes where it was, so this carries the weight, as T3's; a click dismisses it, and it stays on hover.
     const wokeMark = woke(a) && tip(view, t, `woke-${a.address}`, "Clear Woke mark", stop(view, t, `woke-${a.address}`, h_flex().id(`woke-${a.address}`).h(20).gap(4).flex_none().items_center().font_medium().text_color(t.blocked)
       .hover((s) => s.underline()).on_hover(glow(view, `woke-${a.address}`)).role("button").accessibility_label("Clear Woke mark")
@@ -133,8 +138,7 @@ export function inboxRowView(view, t, model, actions, drag) {
     // Lifted, or marked by a sweep, the corner says what letting go will do instead.
     // The state or the time, faded out on hover where Settle fades in over it, as T3's corner.
     const word = running(a)
-        ? pill(t.working, svg("mods/t3-inbox/icons/circle-dashed.svg").size(16).flex_none().text_color(t.working),
-          "Working", started(a) > 0 && started(a) < Infinity ? took(started(a), now) : null)
+        ? workingPill(started(a) > 0 && started(a) < Infinity ? took(started(a), now) : null)
         : st === "blocked"
           ? pill(failed ? t.ansi1 : t.blocked, statusMark("mods/t3-inbox", t, failed ? "error" : "blocked", 16), attention ?? "Needs you", null)
           : wokeMark
