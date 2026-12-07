@@ -70,6 +70,9 @@
     ~/.config/herdr-app/mods:
       glob: true
       path: herdr/mods/*
+    ~/.config/herdr-app/layouts:
+      glob: true
+      path: herdr/layouts/*
 
     ~/Library/Preferences/glow:
       if: '[ `uname` = Darwin ]'

@@ -1,0 +1,243 @@
+{
+  "id": "root",
+  "cloned_from": {
+    "name": "main",
+    "version": "0.1.10"
+  },
+  "type": "row",
+  "preview": "layouts/herdr-t3.svg",
+  "options": {
+    "after_away": {
+      "kind": "choice",
+      "label": "After putting away",
+      "description": "Where you land after settling, snoozing or dragging away the agent in view.",
+      "default": "home",
+      "choices": [{ "value": "home", "label": "Home" }, { "value": "next", "label": "Next card" }]
+    },
+    "home": {
+      "kind": "choice",
+      "label": "Home shows",
+      "description": "What fills Home: its own page, a terminal in your home folder, or an installed wallpaper.",
+      "default": "t3-home",
+      "choices": [{ "value": "t3-home", "label": "Default" }, { "value": "terminal", "label": "Terminal" }]
+    }
+  },
+  "divider": { "width": 1, "color": "border" },
+  "terminal_menu": "t3-menu",
+  "floating": [
+    { "id": "tabs-keys", "content": { "mod": "t3-tabs", "props": { "part": "keys" } }, "edge": "bottom", "align": "end" }
+  ],
+  "children": [
+    {
+      "id": "sidebar",
+      "type": "column",
+      "children": [
+        {
+          "id": "brand",
+          "type": "block",
+          "content": {
+            "mod": "t3-chrome"
+          },
+          "size": {
+            "px": 40
+          },
+          "window_drag": true
+        },
+        {
+          "id": "sidebar-lists",
+          "type": "stack",
+          "active": "inbox",
+          "children": [
+            {
+              "id": "lists",
+              "type": "column",
+              "children": [
+                {
+                  "id": "spaces",
+                  "type": "block",
+                  "size": { "weight": 1 },
+                  "min": 90,
+                  "content": { "mod": "t3-spaces", "props": { "newMenu": "t3-new-menu" } }
+                },
+                {
+                  "id": "agents",
+                  "type": "block",
+                  "size": { "weight": 1 },
+                  "min": 90,
+                  "content": { "mod": "t3-agents" }
+                }
+              ]
+            },
+            {
+              "id": "inbox",
+              "type": "block",
+              "content": { "mod": "t3-inbox", "props": { "newMenu": "t3-new-menu", "home": "t3-tabs.home", "menu": "t3-menu" } }
+            }
+          ]
+        },
+        {
+          "id": "sidebar-footer",
+          "type": "block",
+          "content": {
+            "mod": "t3-chrome",
+            "props": {
+              "footer": true
+            }
+          },
+          "size": {
+            "px": 44
+          }
+        }
+      ],
+      "size": {
+        "px": 256
+      },
+      "min": 243,
+      "max": 480,
+      "background": "chrome",
+      "resizable": false
+    },
+    {
+      "id": "work",
+      "type": "column",
+      "children": [
+        {
+          "id": "work-view",
+          "type": "stack",
+          "active": "work-away",
+          "children": [
+            {
+              "id": "work-away",
+              "type": "column",
+              "children": [
+              {
+                "id": "tabs-row",
+                "type": "row",
+                "size": { "px": 40 },
+                "resizable": false,
+                "background": "chrome",
+                "children": [
+                  { "id": "tabs", "type": "block", "size": { "weight": 1 }, "window_drag": true, "content": { "mod": "t3-tabs" } },
+                  { "id": "tabs-end", "type": "block", "size": { "px": 32 }, "window_drag": true, "content": { "mod": "t3-tabs", "props": { "part": "end", "block": "tabs-end" } } },
+                  { "id": "actions", "type": "block", "size": { "px": 28 }, "window_drag": true, "content": { "mod": "t3-actions", "props": { "block": "actions", "details": true } } },
+                  { "id": "window-end", "type": "block", "size": { "px": 0 }, "window_drag": true, "content": { "mod": "t3-tabs", "props": { "part": "window", "block": "window-end" } } },
+                  { "id": "tabs-end-inset", "type": "row", "size": { "px": 12 }, "window_drag": true, "children": [] }
+                ]
+              },
+              {
+                "id": "work-body",
+                "type": "row",
+                "children": [
+                  {
+                    "id": "work-main",
+                    "type": "stack",
+                    "active": "main",
+                    "children": [
+                      {
+                        "id": "main",
+                        "type": "block",
+                        "content": {
+                          "tab": "active",
+                          "pane": {
+                            "header": {
+                              "content": {
+                                "mod": "t3-pane"
+                              },
+                              "reveal": "always",
+                              "height": 28,
+                              "position": "top"
+                            },
+                            "background": "background",
+                            "border": {
+                              "width": 2,
+                              "color": "background"
+                            },
+                            "focus": {
+                              "width": 2,
+                              "color": "background"
+                            },
+                            "radius": 8,
+                            "gap": 8,
+                            "lone": true
+                          }
+                        }
+                      },
+                      {
+                        "id": "home-main",
+                        "type": "block",
+                        "content": {
+                          "tab": "active",
+                          "pane": { "background": "background", "border": { "width": 2, "color": "background" }, "focus": { "width": 2, "color": "background" }, "radius": 8, "gap": 8, "lone": true }
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "padding": [0, 8],
+                "gap": 8
+              },
+              {
+                "id": "work-bottom-inset",
+                "type": "row",
+                "children": [
+                  { "id": "bar-measure", "type": "block", "size": { "weight": 1 }, "content": { "mod": "t3-tabs", "props": { "part": "measure" } } }
+                ],
+                "size": { "px": 8 }
+              }
+              ]
+            },
+            {
+              "id": "work-home",
+              "type": "column",
+              "children": [
+                { "id": "home-row", "type": "block", "size": { "px": 40 }, "window_drag": true, "content": { "mod": "t3-tabs", "props": { "part": "home" } } },
+                { "id": "home-surface", "type": "block", "content": { "tab": "active", "pane": { "background": "background", "lone": true } } }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "status",
+          "type": "block",
+          "hidden": true,
+          "size": { "px": 28 },
+          "content": { "mod": "workspace-status" }
+        }
+      ],
+      "background": "chrome",
+      "resizable": false
+    },
+    {
+      "id": "panel",
+      "type": "column",
+      "resizable": false,
+      "hidden": true,
+      "size": { "px": 540 },
+      "min": 360,
+      "children": [
+        { "id": "panel-head", "type": "block", "size": { "px": 40 }, "padding": [0, 12], "window_drag": true, "content": { "mod": "t3-chrome", "props": { "part": "panel" } } },
+        {
+          "id": "panel-body",
+          "type": "stack",
+          "active": "panel-empty",
+          "children": [
+            { "id": "files", "type": "block", "content": { "mod": "t3-files" } },
+            { "id": "panel-empty", "type": "block", "content": { "mod": "t3-chrome", "props": { "part": "surface-empty" } } }
+          ]
+        }
+      ],
+      "background": "chrome"
+    }
+  ],
+  "background": "canvas",
+  "terminal_opacity": 0,
+  "terminal_padding": [
+    8,
+    0
+  ],
+  "titlebar": "none",
+  "traffic_lights": [
+    16,
+    12
+  ]
+}

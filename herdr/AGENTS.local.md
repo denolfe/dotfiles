@@ -18,6 +18,19 @@ Herdr replaces tmux. Terminal look matches Ghostty (`~/.dotfiles/ghostty/config`
 - Popups do not take the keyboard before their first frame: focus in cx.timer.after(0).
 - Ignore lone modifier keys (Shift) and match key_char ("H"), or shifted keys close the mode.
 
+## Layout: herdr-t3 (active)
+- Source: github.com/JinJieBeWater/herdr-t3 (commit 2b762d4). Files: layouts/herdr-t3.{json,svg},
+  mods/t3-*, and its keys.json sections merged into keys.json (layout:herdr-t3, mod:*).
+- No theme in the layout, so it shows settings.json's dark-plus. Chrome derives #141414.
+- Never run its scripts/update.sh: it replaces keys.json with a plain file (breaks the link).
+  Update by hand: rsync mods/t3-* (exclude check*.cjs, gpui-kit.d.ts, jsconfig.json), copy
+  the layout files, diff keys.json.
+- t3-chrome writes sidebar `min` and `traffic_lights` into herdr-t3.json on zoom change
+  (through the link), so those lines can show as diffs.
+- Upstream says mod SVGs fail through symlinks. Tested false here for linked mod folders:
+  a new SVG drew from a linked folder.
+- Back to the shipped layout: `herdr-app do layout.switch '{"name":"main"}'`.
+
 ## Terminal look (settings.json), measured against Ghostty screenshots
 - theme dark-plus (themes/dark-plus.json = Ghostty Dark+ palette).
 - font JetBrainsMonoNL Nerd Font Mono, font_size 12, zoom 1.0.
@@ -29,7 +42,7 @@ Herdr replaces tmux. Terminal look matches Ghostty (`~/.dotfiles/ghostty/config`
 
 ## Dotfiles
 - Source of truth: ~/.dotfiles/herdr/, linked per file/folder by install.conf.yaml.
-  Linked: settings.json, keys.json, AGENTS.local.md, themes/*, mods/*.
+  Linked: settings.json, keys.json, AGENTS.local.md, themes/*, mods/*, layouts/*.
 - Never link the whole folder: Herdr rewrites AGENTS.md, *.d.ts, icons/, frame/ and
   its shipped layouts/mods, and keeps state files here.
 - Herdr writes through symlinks (tested: a zoom change kept the settings.json link).
