@@ -106,6 +106,16 @@ Herdr replaces tmux. Terminal look matches Ghostty (`~/.dotfiles/ghostty/config`
 - Keys: all of orca's keys are in `layout:orca`, also its `global` ones (cmd-n new worktree,
   cmd-g VS Code, cmd-shift-n add project, cmd-shift-e Excalidraw), so herdr-t3's keys stay.
   Its `terminal` cmd-shift-e is not merged (it would apply in every layout).
+- Local change: CI on each space row with a PR (orca's own PR data, same branch), after the PR
+  badge; rows with no PR never ask GitHub for CI. GitHub's mark alone (green check, yellow
+  dot, red x; `better-sidebar/icons/octicon-{check,dot-fill,x}.svg`, MIT), a click opens the run.
+  The hover card has a Checks section: the same mark and "passed/total checks".
+  `better-sidebar/git/ci.js` is t3-inbox/ci.js's logic (required PR checks, else Actions runs on
+  the upstream head when the PR has none; gh on the checkout's machine) with counts added; the
+  250 ms tick in `views/spaces.js` asks (`checkNew`, `hasPR`), rows read (`ciOf`).
+  Off with `pull_request_status`.
+  A redraw from a spawned task must use that task's own cx: the timer's cx does nothing after its
+  callback returns (the marks showed only on the next unrelated redraw).
 - Writes through the links: hibernate's "Resume automatically" writes `mods/hibernate/mod.json`;
   better-config writes other mods' settings.
 

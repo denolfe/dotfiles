@@ -23,6 +23,7 @@ import {
   focused,
 } from "herdr";
 import { PRStatusObserver, prPlaceKey, prAppearance } from "../git/pr-status.js";
+import { checkoutCi, ciLook, webUrl } from "../git/ci.js";
 import { spaceFolder, checkoutKey, readCheckout } from "../git/checkouts.js";
 import { findRepoIcon, pickedIcon } from "../git/project-icons.js";
 import { loadSettings, duration } from "../settings.js";
@@ -76,6 +77,7 @@ export class Spaces {
 
   init(_props, cx) {
     this.prObserver = new PRStatusObserver();
+    this.ci = checkoutCi();
     this.settings = DEFAULT_SETTINGS;
     this.applySettings(cx);
     // Repository caches are keyed by [machine, folder], so equal paths on
@@ -180,7 +182,13 @@ export class Spaces {
           this.git[prPlaceKey(s.machine, folder)]?.branch,
       };
     });
-    if (this.settings.pull_request_status) this.prObserver.refresh(places, cx);
+    if (this.settings.pull_request_status) {
+      this.prObserver.refresh(places, cx);
+      // Checks only for a checkout with a PR: the rest never ask GitHub.
+      const builds = this.ci.frame();
+      for (const place of places) if (this.hasPR(place)) builds.get(place);
+      builds.flush(cx);
+    }
     const due = this.due(now, sp, ps);
     if (due.size) this.refreshGit(due, cx);
     this.askIcons(now, cx);
@@ -963,14 +971,48 @@ export class Spaces {
   // The branch and PR must describe the same checkout: the space's first
   // terminal, matching Herdr's space naming and worktree grouping semantics.
   checkoutStatus(w) {
+    const { machine, folder, branch } = this.checkoutPlace(w);
+    const status = this.prObserver.entries.get(prPlaceKey(machine, folder));
+    return status?.branch === branch ? status : null;
+  }
+
+  checkoutPlace(w) {
     const ps = panes();
     const folder = spaceFolder(w, ps);
     const tabs = new Set((w.tabs ?? []).map((tab) => tab.id));
     const branch =
       ps.find((pane) => tabs.has(pane.tab) && pane.cwd === folder)?.branch ??
       this.git[prPlaceKey(w.machine, folder)]?.branch;
-    const status = this.prObserver.entries.get(prPlaceKey(w.machine, folder));
-    return status?.branch === branch ? status : null;
+    return { machine: w.machine, folder, branch };
+  }
+
+  hasPR({ machine, folder, branch }) {
+    const status = this.prObserver.entries.get(prPlaceKey(machine, folder));
+    return status?.branch === branch && Boolean(status?.prs?.length);
+  }
+
+  // The checkout's CI mark, read only: the tick asks for every space with a PR.
+  ciOf(w) {
+    const place = this.checkoutPlace(w);
+    return this.settings.pull_request_status && this.hasPR(place) ? this.ci.frame().get(place, false) : null;
+  }
+
+  // GitHub's mark alone; a click opens the run it's about. Presses stop here, as the badges'.
+  ciBadge(w, ci, t) {
+    const [icon, color] = ciLook(ci.state, t), url = webUrl(ci.url);
+    return div()
+      .id(`space-ci-${w.id}`)
+      .flex_none()
+      .text_color(color)
+      .tooltip(`${ci.label} · ${ci.passed}/${ci.total} checks${url ? "\nClick to open on GitHub" : ""}`)
+      .on_mouse_down("left", (_e, cx) => {
+        cx.stop_propagation();
+        this.pressed = null;
+        this.over = null;
+      })
+      .on_mouse_up("left", (_e, cx) => cx.stop_propagation())
+      .when(Boolean(url), (el) => el.cursor_pointer().on_click((_e, cx) => { cx.stop_propagation(); cx.open_url(url); }))
+      .child(Icon(icon, 13));
   }
 
   checkoutPRs(w) {
@@ -1055,7 +1097,7 @@ export class Spaces {
   hasDetail(w, g) {
     const status = this.checkoutStatus(w);
     const moved = w.active && (g?.ahead > 0 || g?.behind > 0);
-    return Boolean(this.shownBranch(g) || moved || status?.prs.length || status?.issue || status?.error || this.ports(w).length || this.foldedSummary(w, g) || this.sleeping(w) || noteOf(w));
+    return Boolean(this.shownBranch(g) || moved || status?.prs.length || status?.issue || status?.error || this.ciOf(w) || this.ports(w).length || this.foldedSummary(w, g) || this.sleeping(w) || noteOf(w));
   }
 
   // Set by the hibernate mod while a space is asleep: { at, count }.
@@ -1073,6 +1115,7 @@ export class Spaces {
     const status = this.checkoutStatus(w);
     const branch = this.shownBranch(g);
     const ports = this.ports(w);
+    const ci = this.ciOf(w);
     return h_flex()
       .id(`space-detail-${w.id}`)
       .h(20)
@@ -1117,6 +1160,7 @@ export class Spaces {
       )
       .when(Boolean(status?.issue), (el) => el.child(this.issueBadge(w, t)))
       .when(Boolean(status?.prs.length), (el) => el.child(this.prBadge(w, t)))
+      .when(Boolean(ci), (el) => el.child(this.ciBadge(w, ci, t)))
       .when(Boolean(status?.error), (el) =>
         el.child(
           div()
@@ -1294,10 +1338,10 @@ export class Spaces {
 
   openCard(w) {
     const status = this.checkoutStatus(w);
-    const prs = status?.prs ?? [], issue = status?.issue ?? null;
+    const prs = status?.prs ?? [], issue = status?.issue ?? null, ci = this.ciOf(w);
     const ports = shared("live-ports")?.bySpace?.[w.id] ?? [];
     const b = this.rowBounds[w.id];
-    if ((!prs.length && !issue && !ports.length && !noteOf(w)) || !b) return;
+    if ((!prs.length && !issue && !ci && !ports.length && !noteOf(w)) || !b) return;
     if (this.card?.space === w.id) return;
     this.closeCard();
     const h = shared(HOVER_KEY) ?? {};
@@ -1315,6 +1359,7 @@ export class Spaces {
         machine: w.machine ?? null,
         prs: prs.map(({ body, ...pr }) => pr),
         issue,
+        ci,
         updated: status?.updated ?? null,
       },
     });

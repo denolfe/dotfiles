@@ -1,10 +1,11 @@
-// The hover card beside a worktree row: its PR, its issue and its live ports,
+// The hover card beside a worktree row: its PR, its checks, its issue and its live ports,
 // and its note, drawn like Herdr's menus. Opened by spaces.js as a window overlay with props
-// { view: "card", space, folder, machine, prs, issue }.
+// { view: "card", space, folder, machine, prs, issue, ci }.
 import { div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { props, theme, shared, setShared, closeOverlay, openOverlay, exec, settings, notify, spaces } from "herdr";
 import { prAppearance } from "../git/pr-status.js";
+import { ciLook, webUrl } from "../git/ci.js";
 import { TEXT, SIZE, RADIUS, Icon } from "./ui.js";
 import { noteOf, openNote } from "./notes.js";
 
@@ -84,6 +85,16 @@ export class Card {
       .children(text.split("\n").map((line) => div().child(line || " ")));
   }
 
+  // The checkout's CI: GitHub's mark and "passed/total checks"; a click opens the run it's about.
+  checks(t, ci) {
+    const [icon, color] = ciLook(ci.state, t), url = webUrl(ci.url);
+    return h_flex().id("card-ci").h(SIZE.row).flex_none().px(8).gap(9).items_center().rounded(RADIUS.row).tooltip(ci.label)
+      .when(Boolean(url), (el) => el.cursor_pointer().hover((s) => s.bg(t.hover)).on_mouse_down("left", stop)
+        .on_click((_e, cx) => { cx.stop_propagation(); closeOverlay(props().overlay); cx.open_url(url); }))
+      .child(Icon(icon, 14).text_color(color))
+      .child(div().flex_1().min_w(0).truncate().text_size(TEXT.menu).text_color(t.foreground).child(`${ci.passed}/${ci.total} checks`));
+  }
+
   port(t, port, mono) {
     // live-ports marks a port on another machine's localhost reachable: false; this computer can't open it.
     const url = port.reachable === false ? null : `http://${port.address}`;
@@ -116,6 +127,7 @@ export class Card {
         return this.item(t, { id: `card-pr-${pr.number}`, icon: look.icon, color: look.color, state: look.label, title: pr.title,
           repo: pr.repository, number: pr.number, pr: true, url: pr.url || `https://github.com/${pr.repository}/pull/${pr.number}` });
       })]);
+    if (p.ci) sections.push([this.label(t, "Checks"), this.checks(t, p.ci)]);
     if (issue) {
       const open = issue.state === "OPEN";
       sections.push([this.label(t, "Issue"), this.item(t, { id: `card-issue-${issue.number}`, icon: open ? "issue" : "issue-closed",
