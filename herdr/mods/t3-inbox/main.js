@@ -8,6 +8,7 @@ import { modStatus, programOf } from "./name.js";
 import { descendants, ownStatus, stillSettled, terminalByAddress } from "./tree.js";
 import { inboxFacts } from "./facts.js";
 import { inboxWorktrees } from "./worktree.js";
+import { inboxUpstream } from "./upstream.js";
 import { stopsInit, stopsEnd, focusRoot, enter } from "./focus.js";
 import { FIRST, trackInboxRows, inboxInView, inboxFields, inboxSections } from "./row-model.js";
 import { DAY, initCustom, customView } from "./snooze.js";
@@ -37,6 +38,7 @@ function inboxVisible({ rail, stack } = sidebarParts(layout()), active = window(
 export default class Inbox extends View {
   async close() {
     this.worktrees?.close();
+    this.upstream?.close();
     this.cancelReveal();
     this.listScroll?.release();
     this.searchScroll?.release();
@@ -49,6 +51,7 @@ export default class Inbox extends View {
     if (props()?.customSnooze) return initCustom(this, cx);
     stopsInit(this, cx);
     this.worktrees = inboxWorktrees();
+    this.upstream = inboxUpstream();
     this.listScroll = ScrollHandle.new();
     this.searchScroll = ScrollHandle.new();
     // A menu of its own holds the keyboard off every stop for as long as it's open, and gives it back to the one it opened from.
@@ -385,6 +388,7 @@ export default class Inbox extends View {
     if (query) {
       // No cards request checkout data while the compact results are drawn.
       this.worktrees.frame().flush(cx);
+      this.upstream.frame().flush(cx);
       this.publishRows(inboxMode, cards, [...napRows, ...model.rows], inView, ordered);
       const results = inboxSearchResults(model, query);
       const at = results[this.inlineIndex(results)]?.a.address ?? null;

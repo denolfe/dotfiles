@@ -15,6 +15,7 @@ import { ago } from "./row-model.js";
 import { openMenu } from "./menu.js";
 import { button, radiusOf } from "./button.js";
 import { worktreeLabel } from "./worktree.js";
+import { alpha } from "./color.js";
 
 // The settle key: the layout's tab bar holds it; a standalone Inbox, its own command.
 const settleKey = () => keyOf("t3-tabs.settle") ? "t3-tabs.settle" : "t3-inbox.settle";
@@ -32,6 +33,8 @@ export function inboxRowView(view, t, model, actions, drag) {
   const zoom = Number(settings()?.zoom) || 1;
   const title = namer({ terminals: model.all, spaces: sp });
   const checkouts = view.worktrees.frame();
+  const tracking = view.upstream.frame();
+  const driftMark = (text, color) => div().flex_none().ml(4).text_color(color).font_family(settings().font_family ?? "JetBrains Mono").child(text);
   const hover = (a) => (on, cx) => {
     if (on) { view.hovered = a.address; detailsFor(view, a.address, cx); }
     else if (view.hovered === a.address) { view.hovered = null; detailsFor(view, null, cx); }
@@ -96,6 +99,7 @@ export function inboxRowView(view, t, model, actions, drag) {
     const st = state(a), on = viewing(a);
     const fact = facts(a), { machine, branch, attention, failed } = fact;
     const linked = checkouts.get(fact, !ghost);
+    const drift = tracking.get(fact, !ghost);
     const pic = programIcon(a.program, 14, t.muted);
     // Snooze is offered for anything not needing the person, working too, as T3's. A failed turn counts as needing them
     // here, and a mod pane has no terminal to hold the label.
@@ -115,6 +119,7 @@ export function inboxRowView(view, t, model, actions, drag) {
     const napOffer = canNap && over;
     // As in T3, the corner says the state worth saying (Working, Needs you, Done: finished and not yet seen), else how long ago it
     // changed. The time is monospace children, one per part, so a monospace space doesn't open "1h 5m" wider than the gaps.
+    const timeParts = (time) => time.split(" ").map((part) => div().font_family(settings().font_family ?? "JetBrains Mono").child(part));
     const pill = (color, mark, label, time) => h_flex().id(`state-${a.address}`).h(20).gap(4).flex_none().items_center().font_medium().text_color(color)
       .child(mark).child(div().child(label))
       .when(Boolean(time), (el) => el.children(timeParts(time)));
@@ -122,7 +127,6 @@ export function inboxRowView(view, t, model, actions, drag) {
     const workingPill = (time) => h_flex().id(`state-${a.address}`).h(20).gap(4).flex_none().items_center().font_medium().text_color(t.working)
       .when(Boolean(time), (el) => el.children(timeParts(time)))
       .child(statusMark("mods/t3-inbox", t, "working", 16));
-    const timeParts = (time) => time.split(" ").map((part) => div().font_family(settings().font_family ?? "JetBrains Mono").child(part));
     // It wakes where it was, so this carries the weight, as T3's; a click dismisses it, and it stays on hover.
     const wokeMark = woke(a) && tip(view, t, `woke-${a.address}`, "Clear Woke mark", stop(view, t, `woke-${a.address}`, h_flex().id(`woke-${a.address}`).h(20).gap(4).flex_none().items_center().font_medium().text_color(t.blocked)
       .hover((s) => s.underline()).on_hover(glow(view, `woke-${a.address}`)).role("button").accessibility_label("Clear Woke mark")
@@ -193,7 +197,12 @@ export function inboxRowView(view, t, model, actions, drag) {
       .when(Boolean(branch), (el) => el.child(h_flex().h(16).mt(2).gap(6).items_center().text_size(12).text_color(t.dim)
         .when(Boolean(linked), (m) => m.child(worktreeMark(a, linked, branch, ghost)))
         // T3's MiddleTruncate: a branch's start and end tell it apart.
-        .child(div().flex_1().min_w(0).overflow_hidden().whitespace_nowrap().text_ellipsis_middle().child(branch))
+        .child(h_flex().flex_1().min_w(0).gap(4).items_center()
+          .child(svg("mods/t3-inbox/icons/octicon-git-branch.svg").size(12).flex_none().text_color(t.dim))
+          .child(div().flex_shrink(1).min_w(0).overflow_hidden().whitespace_nowrap().text_ellipsis_middle().child(branch))
+          // Against the tracked branch: ↑ to push in the theme's green, ↓ to pull in a muted red; each hidden at 0 or untracked.
+          .when(drift?.ahead > 0, (m) => m.child(driftMark(`↑${drift.ahead}`, t.ansi2)))
+          .when(drift?.behind > 0, (m) => m.child(driftMark(`↓${drift.behind}`, alpha(t.ansi1, "b3")))))
         .when(Boolean(marks), (m) => m.child(marks))))
       .when(!ghost, (el) => stop(view, t, `card-${a.address}`, el));
   };
@@ -237,5 +246,5 @@ export function inboxRowView(view, t, model, actions, drag) {
   };
 
 
-  return { card, slim, flushCheckouts: checkouts.flush };
+  return { card, slim, flushCheckouts: (cx) => { checkouts.flush(cx); tracking.flush(cx); } };
 }

@@ -34,6 +34,16 @@ Herdr replaces tmux. Terminal look matches Ghostty (`~/.dotfiles/ghostty/config`
   (7 identical copies). Upstream draws a still dashed circle.
 - Local change: the Inbox Working pill (`workingPill` in `t3-inbox/row-view.js`) shows
   only the time, then that dot at the far right; no "Working" word.
+- Local change: Inbox cards draw `t3-inbox/icons/octicon-git-branch.svg` (GitHub Octicons,
+  MIT, credit in the file) left of the branch name (`t3-inbox/row-view.js`, branch line).
+- Local change: right of the branch name, green (ansi2) `↑N` ahead and muted red (ansi1 at 70%)
+  `↓N` behind the upstream (`git rev-list --left-right --count @{upstream}...HEAD`, local
+  only, no fetch: behind is as of the last fetch). New file `t3-inbox/upstream.js` (same
+  frame/flush cache as worktree.js, 10 s fresh), wired in `t3-inbox/main.js` (init, close,
+  search flush) and `row-view.js` (`tracking`, `driftMark`, flushCheckouts).
+  Each hidden at 0 or without an upstream.
+- `herdr-app check` does not render Inbox rows: a bad row call (`flex_shrink()` without
+  a number) passed check and crashed the sidebar. Always screenshot after row edits.
 - Why a fade: spin(), loop() on size/position and every native motion run at about
   30 fps, so anything that turns or moves looks choppy. Opacity changes show no steps.
 - Working color: themes/dark-plus.json `colors.working` = ansi2 #0dbc79 (derived was yellow).
