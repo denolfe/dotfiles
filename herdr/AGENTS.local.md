@@ -36,6 +36,7 @@ Herdr replaces tmux. Terminal look matches Ghostty (`~/.dotfiles/ghostty/config`
   only the time, then that dot at the far right; no "Working" word.
 - Local change: Inbox cards draw `t3-inbox/icons/octicon-git-branch.svg` (GitHub Octicons,
   MIT, credit in the file) left of the branch name (`t3-inbox/row-view.js`, branch line).
+  Not on a linked worktree: its `folder-git-2` mark shows there.
 - Local change: right of the branch name, green (ansi2) `↑N` ahead and muted red (ansi1 at 70%)
   `↓N` behind the upstream (`git rev-list --left-right --count @{upstream}...HEAD`, local
   only, no fetch: behind is as of the last fetch). New file `t3-inbox/upstream.js` (same

@@ -197,8 +197,9 @@ export function inboxRowView(view, t, model, actions, drag) {
       .when(Boolean(branch), (el) => el.child(h_flex().h(16).mt(2).gap(6).items_center().text_size(12).text_color(t.dim)
         .when(Boolean(linked), (m) => m.child(worktreeMark(a, linked, branch, ghost)))
         // T3's MiddleTruncate: a branch's start and end tell it apart.
+        // A worktree's own mark says it's a checkout: the branch icon only stands in without one.
         .child(h_flex().flex_1().min_w(0).gap(4).items_center()
-          .child(svg("mods/t3-inbox/icons/octicon-git-branch.svg").size(12).flex_none().text_color(t.dim))
+          .when(!linked, (m) => m.child(svg("mods/t3-inbox/icons/octicon-git-branch.svg").size(12).flex_none().text_color(t.dim)))
           .child(div().flex_shrink(1).min_w(0).overflow_hidden().whitespace_nowrap().text_ellipsis_middle().child(branch))
           // Against the tracked branch: ↑ to push in the theme's green, ↓ to pull in a muted red; each hidden at 0 or untracked.
           .when(drift?.ahead > 0, (m) => m.child(driftMark(`↑${drift.ahead}`, t.ansi2)))
