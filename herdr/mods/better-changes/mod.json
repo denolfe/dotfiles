@@ -1,0 +1,14 @@
+{
+  "$schema": "./mod.schema.json",
+  "version": "2.7.0",
+  "place": "none",
+  "size": 368,
+  "title": "Better Changes",
+  "settings": { "limits": { "files": 200 } },
+  "overlay": {
+    "kind": "popup",
+    "width": 1,
+    "height": 1,
+    "frame": "none"
+  }
+}
