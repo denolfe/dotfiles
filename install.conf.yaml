@@ -56,6 +56,21 @@
       path: eza
       force: true
 
+    # Herdr app: link only user-owned files; Herdr rewrites the rest of this folder on start
+    ~/.config/herdr-app/settings.json:
+      path: herdr/settings.json
+      force: true
+    ~/.config/herdr-app/keys.json:
+      path: herdr/keys.json
+      force: true
+    ~/.config/herdr-app/AGENTS.local.md: herdr/AGENTS.local.md
+    ~/.config/herdr-app/themes:
+      glob: true
+      path: herdr/themes/*
+    ~/.config/herdr-app/mods:
+      glob: true
+      path: herdr/mods/*
+
     ~/Library/Preferences/glow:
       if: '[ `uname` = Darwin ]'
       path: glow

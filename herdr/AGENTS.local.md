@@ -1,0 +1,46 @@
+# Local setup notes
+
+## Goal
+Herdr replaces tmux. Terminal look matches Ghostty (`~/.dotfiles/ghostty/config`, theme Dark+).
+
+## Keys (keys.json, global section)
+- tmux-style modes: ctrl-p pane, ctrl-. tab, ctrl-n resize (sticky until an unbound key).
+- Direct: alt-hjkl pane.go, alt-[ / alt-] tab prev/next, alt-n split right, alt-= / alt-- resize.
+- Original defaults: keys.json.default-backup.
+- Not ported on purpose: tmux session, agent and lock modes, copy-mode, popups, layout cycling.
+- Files and Changes are layout blocks, not panes: pane keys do not reach them (accepted).
+
+## Mods: keymode
+- `keymode` holds all mode tables and the popup; it reads props().mode.
+- `keymode-{pane,tab,resize}` are launchers: they open `keymode` with props, then close.
+  Why: mod.open cannot pass props, and a mod cannot import files from another mod
+  folder (symlinks fail too; Herdr checks the real path).
+- Popups do not take the keyboard before their first frame: focus in cx.timer.after(0).
+- Ignore lone modifier keys (Shift) and match key_char ("H"), or shifted keys close the mode.
+
+## Terminal look (settings.json), measured against Ghostty screenshots
+- theme dark-plus (themes/dark-plus.json = Ghostty Dark+ palette).
+- font JetBrainsMonoNL Nerd Font Mono, font_size 12, zoom 1.0.
+- terminal_cell_width 0.97 = Ghostty adjust-cell-width -3%.
+- terminal_line_height 1.0: row pitch is 32px in both apps (2x screenshots). Do not lower it.
+- font_weight 250: Herdr draws heavier than Ghostty. Weight rounds to steps of 25;
+  250 = +7.6% ink vs Ghostty Regular, 225 = -8.8%. No closer value exists.
+- No setting for selection text color or glyph rendering (font-thicken).
+
+## Dotfiles
+- Source of truth: ~/.dotfiles/herdr/, linked per file/folder by install.conf.yaml.
+  Linked: settings.json, keys.json, AGENTS.local.md, themes/*, mods/*.
+- Never link the whole folder: Herdr rewrites AGENTS.md, *.d.ts, icons/, frame/ and
+  its shipped layouts/mods, and keeps state files here.
+- Herdr writes through symlinks (tested: a zoom change kept the settings.json link).
+  It saves floats as f32 (0.97 -> 0.9700000286102295), so Settings edits add diff noise.
+- Linked mod folders pass `herdr-app check` and load in the app. A symlinked file
+  inside a mod folder fails (real-path check).
+- keys.json.default-backup stays here, not in the repo.
+
+## Open
+- Pane look (padding [6,18] vs Ghostty 4): reviewed, left as shipped.
+
+## How to measure
+- `herdr-app shot` gives physical pixels; select the test tab before each shot and
+  confirm it with `herdr-app status` (the shown tab can change).

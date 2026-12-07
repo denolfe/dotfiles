@@ -1,0 +1,17 @@
+{
+  "zoom": 1.0,
+  "sounds": {
+    "enabled": true
+  },
+  "font": "JetBrainsMonoNL Nerd Font Mono",
+  "font_size": 12.0,
+  "font_weight": 250,
+  "font_ligatures": false,
+  "terminal_rtl": false,
+  "terminal_line_height": 1.0,
+  "terminal_cell_width": 0.9700000286102295,
+  "terminal_scroll_speed": 1.0,
+  "minimum_contrast": 1.0,
+  "appearance": "dark",
+  "theme": "dark-plus"
+}
