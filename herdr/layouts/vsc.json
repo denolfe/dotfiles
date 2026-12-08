@@ -1,0 +1,292 @@
+{
+  "id": "root",
+  "type": "column",
+  "children": [
+    {
+      "id": "titlebar",
+      "type": "block",
+      "content": {
+        "mod": "vsc-titlebar"
+      },
+      "size": {
+        "px": 38
+      },
+      "window_drag": true
+    },
+    {
+      "id": "body",
+      "type": "row",
+      "children": [
+        {
+          "id": "sidebar",
+          "type": "block",
+          "content": {
+            "mod": "vsc-sidebar"
+          },
+          "size": {
+            "px": 280
+          },
+          "min": 200,
+          "max": 480
+        },
+        {
+          "id": "work",
+          "type": "column",
+          "children": [
+            {
+              "id": "main-card",
+              "type": "column",
+              "children": [
+                {
+                  "id": "tabs",
+                  "type": "block",
+                  "content": {
+                    "mod": "vsc-tabs"
+                  },
+                  "size": {
+                    "px": 35
+                  }
+                },
+                {
+                  "id": "main",
+                  "type": "block",
+                  "content": {
+                    "tab": "active",
+                    "pane": {
+                      "background": "background",
+                      "border": {
+                        "width": 1,
+                        "color": "border"
+                      },
+                      "focus": {
+                        "width": 1,
+                        "color": "accent"
+                      },
+                      "gap": 0
+                    }
+                  },
+                  "background": "border"
+                }
+              ],
+              "background": "background",
+              "border": {
+                "width": 1,
+                "color": "border"
+              },
+              "radius": 8
+            }
+          ],
+          "gap": 6,
+          "divider": {
+            "width": 0,
+            "color": "#00000000",
+            "hover": "accent"
+          }
+        },
+        {
+          "id": "panel",
+          "type": "column",
+          "children": [
+            {
+              "id": "panel-head",
+              "type": "block",
+              "content": {
+                "mod": "vsc-panel"
+              },
+              "size": {
+                "px": 36
+              }
+            },
+            {
+              "id": "panel-body",
+              "type": "stack",
+              "children": [
+                {
+                  "id": "files",
+                  "type": "block",
+                  "content": {
+                    "mod": "files-open-with",
+                    "props": {
+                      "bare": true,
+                      "icon": "mods/vsc-panel/icons/folder-tree.svg",
+                      "title": "Files"
+                    }
+                  }
+                },
+                {
+                  "id": "changes",
+                  "type": "block",
+                  "content": {
+                    "mod": "better-changes",
+                    "props": {
+                      "bare": true,
+                      "icon": "mods/vsc-panel/icons/git-compare.svg",
+                      "title": "Changes"
+                    }
+                  }
+                },
+                {
+                  "id": "commits",
+                  "type": "block",
+                  "content": {
+                    "mod": "vsc-commits",
+                    "props": {
+                      "icon": "mods/vsc-panel/icons/git-commit.svg",
+                      "title": "Commits"
+                    }
+                  }
+                }
+              ],
+              "active": "files"
+            }
+          ],
+          "size": {
+            "px": 368
+          },
+          "min": 280,
+          "max": 900,
+          "hidden": true,
+          "background": "chrome",
+          "border": {
+            "width": 1,
+            "color": "border"
+          },
+          "radius": 8
+        }
+      ],
+      "padding": [
+        0,
+        6
+      ],
+      "gap": 6,
+      "divider": {
+        "width": 0,
+        "color": "#00000000",
+        "hover": "accent"
+      }
+    },
+    {
+      "id": "status-row",
+      "type": "row",
+      "children": [
+        {
+          "id": "status-left",
+          "type": "block",
+          "content": {
+            "mod": "vsc-status"
+          },
+          "size": {
+            "weight": 1
+          }
+        },
+        {
+          "id": "usage-limits",
+          "type": "block",
+          "content": {
+            "mod": "usage-limits",
+            "props": {
+              "align": "right",
+              "showRemaining": true,
+              "bare": true
+            }
+          },
+          "size": {
+            "weight": 1
+          },
+          "min": 260
+        },
+        {
+          "id": "resources",
+          "type": "block",
+          "content": {
+            "mod": "resources",
+            "props": {
+              "bare": true
+            }
+          },
+          "size": {
+            "px": 150
+          }
+        },
+        {
+          "id": "live-ports",
+          "type": "block",
+          "content": {
+            "mod": "live-ports",
+            "props": {
+              "bare": true
+            }
+          },
+          "size": {
+            "px": 64
+          }
+        },
+        {
+          "id": "status-machine",
+          "type": "block",
+          "content": {
+            "mod": "vsc-status",
+            "props": {
+              "part": "machine"
+            }
+          },
+          "size": {
+            "px": 130
+          }
+        }
+      ],
+      "size": {
+        "px": 24
+      },
+      "resizable": false
+    },
+    {
+      "id": "notifications",
+      "type": "block",
+      "content": {
+        "mod": "desktop-notifications"
+      },
+      "size": {
+        "px": 0
+      }
+    },
+    {
+      "id": "hibernate",
+      "type": "block",
+      "content": {
+        "mod": "hibernate"
+      },
+      "size": {
+        "px": 0
+      }
+    }
+  ],
+  "title": "VS Code",
+  "background": "canvas",
+  "colors": {
+    "accent": "#0078d4",
+    "accent_foreground": "#ffffff",
+    "background": "#1f1f1f",
+    "border": "#2b2b2b",
+    "canvas": "#181818",
+    "chrome": "#181818",
+    "dim": "#868686",
+    "foreground": "#cccccc",
+    "hover": "#2a2d2e",
+    "input": "#3c3c3c",
+    "muted": "#9d9d9d",
+    "popover": "#1f1f1f",
+    "raised": "#2b2b2b",
+    "selected": "#37373d",
+    "solid": "#0078d4",
+    "solid_foreground": "#ffffff",
+    "surface": "#1f1f1f"
+  },
+  "ui_font": ".SystemUIFont",
+  "titlebar": "none",
+  "traffic_lights": [
+    14,
+    12
+  ],
+  "terminal_menu": "my-menu"
+}

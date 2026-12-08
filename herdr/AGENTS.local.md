@@ -123,6 +123,41 @@ Herdr replaces tmux. Terminal look matches Ghostty (`~/.dotfiles/ghostty/config`
 - Writes through the links: hibernate's "Resume automatically" writes `mods/hibernate/mod.json`;
   better-config writes other mods' settings.
 
+## Layout: vsc (own build, VS Code Dark Modern)
+- Files: layouts/vsc.json, mods/vsc-{titlebar,sidebar,tabs,bottom,panel,commits,status}. Keys: `layout:vsc`
+  (cmd-b sidebar, cmd-alt-b right panel, cmd-j bottom panel).
+- Look: root `colors` set the Dark Modern palette (canvas/chrome #181818, background #1f1f1f, border #2b2b2b,
+  accent #0078d4, ...); `ui_font` `.SystemUIFont` draws the macOS system font. Cards are layout nodes with
+  `radius` 8 + `border`: the node clips its children, terminals too (no `corners` needed). Text sizes follow
+  Orca's: sidebar rows 12/11, tabs 12. Split panes: pane `border` + `focus` accent (lone false: none alone).
+- gpui-kit has no per-side border color (`border_t_color`): the active tab's accent is an absolute box with
+  `border_t(1)`, rounded 10 on the first tab: at the card's inner radius (7) its antialiased curve shows
+  outside the card's corner.
+- No line above the status row: vsc-status draws none, and usage-limits/resources/live-ports take
+  `props.bare` (vsc only) to drop their own top border; other layouts keep it.
+- Slots: right panel = stack `panel-body`. A child's `props.icon` / `props.title` is what vsc-panel draws; add
+  a view by adding a block there.
+- Bottom panel: a `popup` overlay (layout: vsc-bottom head + terminal block) over the work column's last 240px,
+  placed from `layout()` sizes and `globalThis.window.viewport_size()` (render only). Docking it resized the main
+  terminal, so Claude Code redrew on every show/hide. `popup`, not `window`: no command focuses a terminal
+  in a window overlay (`pane.focus {terminal}` says "no such pane"), but a popup takes the keyboard as it opens.
+  A click outside closes it. Popups outlive a layout switch, so vsc-titlebar's `close()` closes it.
+- Quick terminal: one global shell named `vsc-quick` (hc run --keep). Opening the panel `hc send`s
+  ` cd <folder>` when the shell is at its prompt in another folder (local spaces only). cmd-j goes to
+  vsc-titlebar (`vsc-titlebar.bottom`): mod commands reach shown copies only.
+- Shared state: `vsc.ci` (sidebar writes, status bar reads, per space id), `vsc.lastAction` (split button face),
+  `vsc.bottom` (`{id, rect, address}` of the open bottom panel; vsc-bottom's `close()` clears it).
+  User scripts are Orca's `orca-actions` list, so both layouts show the same scripts.
+- Gotchas: no `structuredClone` in mod JS (copy with JSON). `herdr-app do <mod>.<command>` triggers mod commands
+  from a shell. `sips --cropOffset 0 0` ignores the offset; use 1 1.
+- usage-limits needs a weight (not a fixed 260px) in the status row: with two providers a fixed width cuts its
+  "Remaining" label from the left.
+- Virtual lists: `.on_click` inside a row renderer stops the rows from drawing (no error in status); use
+  `list.on_item_click`. A virtual list in a `flex_1` chain draws nothing: set its height from `on_size_change`.
+- A block's mod copy keeps old code after saves; `herdr-app do mod.open --name <mod>` or a new `pane.split`
+  loads the current code for a quick look.
+- Tests: `node mods/vsc-*/check.cjs` (pure logic) and `herdr-app check` per mod.
+
 ## Terminal look (settings.json), measured against Ghostty screenshots
 - theme dark-plus (themes/dark-plus.json = Ghostty Dark+ palette).
 - font JetBrainsMonoNL Nerd Font Mono, font_size 12, zoom 1.0.

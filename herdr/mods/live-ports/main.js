@@ -58,7 +58,7 @@ export default class LivePorts extends View {
     const d = data();
     const count = Object.values(d.bySpace).reduce((n, l) => n + l.length, 0);
     this.viewport = globalThis.window?.viewport_size?.();
-    return h_flex().size_full().justify_end().px(8).items_center().bg(t.chrome).border_t(1).border_color(t.border)
+    return h_flex().size_full().justify_end().px(8).items_center().bg(t.chrome).when(!props()?.bare, (e) => e.border_t(1).border_color(t.border))
       .child(h_flex().id("ports-button").h(20).px(7).gap(5).items_center().rounded(5)
         .text_size(11.8).text_color(count ? t.foreground : t.muted)
         .cursor_pointer().hover((s) => s.bg(t.hover))
