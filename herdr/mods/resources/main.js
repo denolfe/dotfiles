@@ -95,7 +95,7 @@ export default class Resources extends View {
     const tip = s
       ? `Herdr on this computer: CPU ${fmtCpu(s.total.cpu)} of ${this.cores} cores · ${fmtMem(s.total.rss)} of ${fmtMem(this.ram)} RAM`
       : "Measuring…";
-    return h_flex().size_full().justify_end().px(4).items_center().bg(t.chrome).border_t(1).border_color(t.border)
+    return h_flex().size_full().justify_end().px(4).items_center().bg(t.chrome).when(!props()?.bare, (e) => e.border_t(1).border_color(t.border))
       .child(h_flex().id("resources-button").h(20).px(7).gap(5).items_center().rounded(5)
         .text_size(11.8).text_color(t.muted).whitespace_nowrap()
         .cursor_pointer().hover((st) => st.bg(t.hover))

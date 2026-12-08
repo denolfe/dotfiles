@@ -137,6 +137,11 @@
     "cmd-w": "my-tabs.close-tab",
     "cmd-shift-w": "my-tabs.close-pane"
   },
+  "layout:vsc": {
+    "cmd-b": "layout.toggle:sidebar",
+    "cmd-alt-b": "layout.toggle:panel",
+    "cmd-j": "vsc-titlebar.bottom"
+  },
   "mod:better-changes": {"cmd-t": "t3-chrome.surface-menu"},
   "mod:t3-files": {"cmd-t": "t3-chrome.surface-menu", "cmd-w": "t3-files.close", "ctrl-alt-shift-x": "t3-files.close", "cmd-shift-w": "t3-files.close:menu", "ctrl-alt-x": "t3-files.close:menu"}
 }
