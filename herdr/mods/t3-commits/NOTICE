@@ -1,0 +1,10 @@
+t3-commits
+
+From munza/herdr-mods better-changes 2.7.0 (commit 35425e6), Copyright 2026 Tawsif Aqib,
+licensed under the Apache License 2.0 (see ../better-changes/LICENSE):
+- syntax.js, copied unchanged.
+- ui.js, cut down from views/ui.js; rows made one line.
+- icons/chevron-left.svg, external-link.svg (Lucide, ISC).
+- The diff row shapes and look in model.js and rows.js, after git/model.js and views/diff.js.
+
+pierre-icons.js and pierre-icons-data.js are copied unchanged from t3-files (Herdr T3).

@@ -76,6 +76,26 @@ Herdr replaces tmux. Terminal look matches Ghostty (`~/.dotfiles/ghostty/config`
   `OWN_SLOTS` in the 4 identical `t3-*/panel.js`, `PAGES` and the + menu (key g) in
   `t3-chrome/main.js`, `t3-tabs.changes` in `t3-tabs/main.js`, icon `t3-chrome/icons/git-commit.svg`
   (Lucide). Keys: cmd-shift-g = t3-tabs.changes (was Review; not installed), mod:better-changes cmd-t.
+- Local change (re-apply after a t3 update): Commits is a t3 panel page wired like Changes: `commits` block in
+  `panel-body`, `OWN_SLOTS` in the 4 `t3-*/panel.js`, `PAGES` and the + menu (key c) in `t3-chrome/main.js`,
+  `t3-tabs.commits` in `t3-tabs/main.js`, icon `t3-chrome/icons/history.svg` (Lucide). Keys: cmd-shift-c,
+  mod:t3-commits cmd-t.
+- `t3-commits` (own mod): `gli` (functions/gl.sh) with better-changes' components (`ui.js` is a cut copy of its
+  kit; rows one line, 24 high). Log of HEAD (500 max) on top (20%); under it the selected commit: message as
+  markdown, its files (t3-files' pierre icons by svg path), then one file's
+  diff in better-changes' inline look. The top box (capped at 45%) is two scrolls sized from content (`infoLayout`):
+  the message, then the files under a fixed Changes heading; the files keep up to 6 rows in view, the message the
+  rest. The diff gets what is left. A scroll area given `max_h` fills its cap, so each gets a computed `h`.
+  TextView colors no fences: the body is split (`splitFences`), prose as markdown, each fence drawn by `fenceBlock`
+  with syntax.js runs; diff/patch fences (or untagged ones holding a diff) color whole lines. Keys: j/k commit, n/N file, enter, ctrl-y (short hash), ctrl-o (PR, else commit page),
+  q (puts the panel away). Enter gives the commit the whole panel, in two zones (`zone`): commit (less keys scroll
+  the message: j/k, d/u, space/w, g/G; n/N file; enter/l or a click on a file into the diff; q/esc back to
+  history) and diff (the same keys scroll the diff; n/N file; q/esc back to the message; the line over the diff
+  turns accent). The message scrolls by hand (`messageTop`, `messageOffset`, wheel + thumb): scroll handles can't
+  set an offset, and the message is one child.
+  `VirtualListScrollHandle.scroll_to_item(i, "top")` only brings row i on screen by the least scroll (a row in view
+  never moves), so to make row N the top, scrolling down reveals N + page - 1 (`revealRow` in model.js). It takes the keyboard when it shows (tick sees it shown). Diff scrolling goes through
+  `VirtualListScrollHandle.scroll_to_item` with one row height. Tests: `node mods/t3-commits/check.cjs`.
 - Local change: a space mark with no icon in its repo shows the GitHub owner's avatar
   (`ownerAvatar` in `project.js`, 7 identical copies in t3-*; edit t3-inbox, then cp).
   Origin's owner -> curl github.com/<owner>.png?size=96 from this Mac, kept in

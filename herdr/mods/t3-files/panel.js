@@ -19,7 +19,7 @@ function newBorn(space = activeSpaceId()) {
 }
 
 // Surfaces drawn by their own slot in `panel-body`, shown only where the layout has that slot.
-const OWN_SLOTS = ["review", "changes"];
+const OWN_SLOTS = ["review", "changes", "commits"];
 
 /** `space`'s tabs and the active one; Review's and Changes' only where their mod is installed. */
 export function surfacesFor(space = activeSpaceId(), slots = panelSlots()) {
@@ -90,7 +90,7 @@ export function activateSurface(id, keepDetails = false) {
   return true;
 }
 
-/** "files", "review" or "changes" added, or picked if it's there. In Herdr's own layout, its page shown. */
+/** "files", "review", "changes" or "commits" added, or picked if it's there. In Herdr's own layout, its page shown. */
 export function showPage(page, keepDetails = false) {
   const s = panelState();
   if (!s.pages.includes(page)) return false;
