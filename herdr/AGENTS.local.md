@@ -123,6 +123,9 @@ Herdr replaces tmux. Terminal look matches Ghostty (`~/.dotfiles/ghostty/config`
   `divider` width; `border` matches so content stays put), the `main` and
   `home-main` tab blocks' pane `focus`. `focus_lone: false` keeps a lone or zoomed pane unoutlined.
   No pane has the keyboard while a sidebar or panel mod has it, so no outline shows then.
+- Local change: the `changes` and `commits` blocks have `padding` [0, 8] and the panel column ends in an 8 px
+  `panel-bottom-inset` row: their rounded cards sit off the panel divider and end level with the main panes.
+  Files and the empty page draw no card and keep the full width.
 - Edits to linked mod files may not show until a reload: switch to main and back.
 - Back to the shipped layout: `herdr-app do layout.switch '{"name":"main"}'`.
 

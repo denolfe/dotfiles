@@ -396,14 +396,22 @@
               "type": "block",
               "content": {
                 "mod": "better-changes"
-              }
+              },
+              "padding": [
+                0,
+                8
+              ]
             },
             {
               "id": "commits",
               "type": "block",
               "content": {
                 "mod": "t3-commits"
-              }
+              },
+              "padding": [
+                0,
+                8
+              ]
             },
             {
               "id": "panel-empty",
@@ -417,6 +425,14 @@
             }
           ],
           "active": "panel-empty"
+        },
+        {
+          "id": "panel-bottom-inset",
+          "type": "row",
+          "children": [],
+          "size": {
+            "px": 8
+          }
         }
       ],
       "size": {
