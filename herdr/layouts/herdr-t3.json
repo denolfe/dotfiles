@@ -239,13 +239,14 @@
                               },
                               "background": "background",
                               "border": {
-                                "width": 2,
+                                "width": 1,
                                 "color": "background"
                               },
                               "focus": {
-                                "width": 2,
-                                "color": "background"
+                                "width": 1,
+                                "color": "accent"
                               },
+                              "focus_lone": false,
                               "radius": 8,
                               "gap": 8,
                               "lone": true
@@ -260,13 +261,14 @@
                             "pane": {
                               "background": "background",
                               "border": {
-                                "width": 2,
+                                "width": 1,
                                 "color": "background"
                               },
                               "focus": {
-                                "width": 2,
-                                "color": "background"
+                                "width": 1,
+                                "color": "accent"
                               },
+                              "focus_lone": false,
                               "radius": 8,
                               "gap": 8,
                               "lone": true

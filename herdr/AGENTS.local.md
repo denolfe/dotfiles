@@ -119,6 +119,10 @@ Herdr replaces tmux. Terminal look matches Ghostty (`~/.dotfiles/ghostty/config`
   30 fps, so anything that turns or moves looks choppy. Opacity changes show no steps.
 - Working color: themes/dark-plus.json `colors.working` = ansi2 #0dbc79 (derived was yellow).
   It applies in every layout.
+- Local change: split panes outline the focused pane in `accent` (blue in dark-plus), 1 px (the root
+  `divider` width; `border` matches so content stays put), the `main` and
+  `home-main` tab blocks' pane `focus`. `focus_lone: false` keeps a lone or zoomed pane unoutlined.
+  No pane has the keyboard while a sidebar or panel mod has it, so no outline shows then.
 - Edits to linked mod files may not show until a reload: switch to main and back.
 - Back to the shipped layout: `herdr-app do layout.switch '{"name":"main"}'`.
 
