@@ -249,6 +249,7 @@ export const LIST_KEYS = {
   enter: ["open"],
   "ctrl-y": ["copy"],
   "ctrl-o": ["browse"],
+  "cmd-enter": ["split"],
   q: ["quit"],
 };
 
@@ -279,6 +280,7 @@ export const COMMIT_KEYS = {
   right: ["diff"],
   "ctrl-y": ["copy"],
   "ctrl-o": ["browse"],
+  "cmd-enter": ["split"],
   q: ["back"],
   escape: ["back"],
   h: ["back"],
@@ -317,6 +319,7 @@ export const DIFF_KEYS = {
   n: ["file", 1],
   N: ["file", -1],
   "ctrl-o": ["browse"],
+  "cmd-enter": ["split"],
   q: ["message"],
   escape: ["message"],
   h: ["message"],
@@ -337,6 +340,52 @@ export function messageOffset({ move = null, delta = 0, offset, view, content, l
   if (what === "top") return 0;
   if (what === "bottom") return last;
   return clamp(offset);
+}
+
+/** A diff pane in the main area: the diff keys, with q/esc closing it; no browse, as it has no repo. */
+export const PANE_KEYS = (() => {
+  const { "ctrl-o": _browse, "cmd-enter": _split, ...keys } = DIFF_KEYS;
+  return { ...keys, q: ["close"], escape: ["close"], h: ["close"] };
+})();
+
+/**
+ * Where cmd-enter's diff goes: the shown tab, its diff pane if it has one (`existing`, retargeted), else the pane
+ * to split (`anchor`: the tab's focused pane, preferring a terminal). Null with no shown tab.
+ */
+export function splitPlan({ spaces, panes, mod }) {
+  const tab = spaces.find((s) => s.active)?.tabs?.find((t) => t.active);
+  if (!tab) return null;
+  const inTab = panes.filter((p) => p.tab === tab.id);
+  const existing = inTab.find((p) => p.mod === mod)?.pane ?? null;
+  const anchor = (inTab.find((p) => p.focused && p.mod !== mod) ?? inTab.find((p) => p.terminal) ?? inTab[0])?.pane ?? null;
+  return { tab: tab.id, existing, anchor };
+}
+
+/** The shared tab → diff-pane target map with `tab` set, dropping tabs whose diff pane is gone. */
+export function paneTargets({ map, tab, target, panes, mod }) {
+  const alive = new Set(panes.filter((p) => p.mod === mod).map((p) => p.tab));
+  const next = Object.fromEntries(Object.entries(map ?? {}).filter(([id]) => alive.has(id)));
+  next[tab] = target;
+  return next;
+}
+
+const SCROLL_DIRS = { 1: "down", "-1": "up" };
+
+/** A diff scroll move as a mod command name (`scroll-line-down`, `scroll-top`), for the panel to send its preview. */
+export function scrollCommand([what, dir]) {
+  if (what === "top" || what === "bottom") return `scroll-${what}`;
+  const way = SCROLL_DIRS[dir];
+  return way && ["line", "half", "page"].includes(what) ? `scroll-${what}-${way}` : null;
+}
+
+/** The move a `scrollCommand` name stands for, or null for any other command. */
+export function scrollMove(command) {
+  const match = /^scroll-(top|bottom|line|half|page)(?:-(up|down))?$/.exec(command ?? "");
+  if (!match) return null;
+  const [, what, way] = match;
+  if (what === "top" || what === "bottom") return way ? null : [what];
+  if (!way) return null;
+  return [what, way === "down" ? 1 : -1];
 }
 
 /** The pager's new top row for a scroll move, kept inside the rows. `page` is the rows on screen. */

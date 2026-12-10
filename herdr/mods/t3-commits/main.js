@@ -1,10 +1,10 @@
 // Commits: gli (functions/gl.sh) as a t3 panel page, drawn with better-changes' components. The log on top
 // with fzf's keys; under it the selected commit: its message as markdown, its files, and one file's diff.
-// n/N move between that commit's files. Enter gives the commit the whole panel: j/k pick a file, enter focuses its
-// diff, where less's keys (as delta pages) scroll it.
+// n/N move between that commit's files. Enter gives the commit the whole panel: less's keys scroll the message, enter
+// focuses a file's diff. cmd-enter opens that diff in a main-area pane (this mod with props { tab, target }).
 import { View, div } from "gpui-kit";
 import { v_flex, Scrollbar, v_virtual_list, VirtualListScrollHandle, ScrollHandle, TextView } from "gpui-base";
-import { exec, spaces, panes, focused, layout, window, theme, settings, run, checking } from "herdr";
+import { exec, spaces, panes, focused, layout, window, theme, settings, run, checking, shared, setShared, props as copyProps, nextCommand } from "herdr";
 import {
   COMMIT_CAP,
   HIGHLIGHT_ROWS,
@@ -13,6 +13,7 @@ import {
   META_FORMAT,
   COMMIT_KEYS,
   DIFF_KEYS,
+  PANE_KEYS,
   commitFiles,
   githubRepo,
   isShown,
@@ -20,13 +21,17 @@ import {
   messageOffset,
   pagerTop,
   parseLog,
+  paneTargets,
   parseMeta,
   revealRow,
+  scrollCommand,
+  scrollMove,
   fileDetail,
   infoLayout,
   isDiffFence,
   splitFences,
   splitPath,
+  splitPlan,
   step,
   workFolder,
 } from "./model.js";
@@ -52,6 +57,10 @@ import {
 
 const MOD = "t3-commits";
 const POLL_MS = 500;
+// A diff pane reads its target this often: it previews the panel's moves, so it must keep up with held j/k.
+const PANE_POLL_MS = 100;
+// After it splits or closes the preview, how long the panel waits to take the keys back from Herdr's pane focus.
+const PANE_REFOCUS_MS = 150;
 const REFRESH_MS = 10000;
 const FLASH_MS = 1500;
 const SHOW_CACHE = 40;
@@ -70,15 +79,22 @@ const MIN_MESSAGE = 48;
 const MESSAGE_LINE = 18;
 // In widths of the code font's size, so a diff scrolls sideways as far as its longest line.
 const CHAR_WIDTH = 0.62;
-const LIST_HINT = "j/k · enter · n/N file · ⌃y copy · ⌃o PR";
+const LIST_HINT = "j/k · enter · n/N file · ⌘↩ pane · ⌃y copy · ⌃o PR";
 const COMMIT_HINT = "j/k · d/u scroll · n/N file · enter diff · q back";
-const DIFF_HINT = "j/k · d/u · space/w · g/G · n/N · q files";
+const DIFF_HINT = "j/k · d/u · space/w · g/G · n/N · ⌘↩ pane · q files";
+const PANE_HINT = "j/k · d/u · space/w · g/G · n/N · q close";
+// Each tab's diff pane target, by tab id: cmd-enter retargets the pane it already opened there.
+const PANE_TARGETS = "t3-commits.panes";
 
 const zoom = () => Number(settings().zoom) || 1;
 const codeRow = () => Math.round(codeSize() * 1.5);
 
 export default class T3Commits extends View {
   init(_props, cx) {
+    // A copy opened by cmd-enter as a main-area pane: props { tab, target }; it shows one file's diff.
+    const given = copyProps();
+    this.pane = given?.tab && given?.target ? given : null;
+    this.paneTarget = null;
     this.handle = cx.focus_handle();
     this.listScroll = VirtualListScrollHandle.new();
     this.diffScroll = VirtualListScrollHandle.new();
@@ -101,11 +117,22 @@ export default class T3Commits extends View {
     this.aboutHeight = 0;
     this.messageTop = 0;
     if (checking()) return;
-    cx.timer.every(POLL_MS, (cx) => this.tick(cx));
-    this.tick(cx);
+    const tick = this.pane ? (cx) => this.paneTick(cx) : (cx) => this.tick(cx);
+    cx.timer.every(this.pane ? PANE_POLL_MS : POLL_MS, tick);
+    tick(cx);
+    // The panel's diff keys reach the preview as mod commands (every shown copy gets them; the panel drops them).
+    cx.spawn(async (cx) => {
+      for (;;) {
+        const move = scrollMove(await nextCommand());
+        if (!move || !this.pane || !this.isShownTab()) continue;
+        this.scrollDiff(move);
+        cx.notify();
+      }
+    });
   }
 
   render(_cx) {
+    if (this.pane) return this.paneView();
     return Panel({ id: MOD })
       .track_focus(this.handle)
       .on_key_down((e, cx) => this.onKey(e, cx))
@@ -183,24 +210,28 @@ export default class T3Commits extends View {
   }
 
   show() {
-    return this.shows.get(this.current()?.sha ?? "") ?? null;
+    const sha = this.pane ? this.paneTarget?.sha : this.current()?.sha;
+    return this.shows.get(sha ?? "") ?? null;
   }
 
   loadShow(cx) {
     const commit = this.current();
-    if (!commit || this.shows.has(commit.sha)) return;
-    const at = { folder: this.log.root, machine: this.log.machine };
-    this.shows.set(commit.sha, { loading: true });
+    if (commit) this.fetchShow(commit.sha, { folder: this.log.root, machine: this.log.machine }, cx);
+  }
+
+  fetchShow(sha, at, cx) {
+    if (this.shows.has(sha)) return;
+    this.shows.set(sha, { loading: true });
     if (this.shows.size > SHOW_CACHE) this.shows.delete(this.shows.keys().next().value);
     const diff = ["--format=", "-M", "--diff-merges=first-parent"];
     cx.spawn(async (cx) => {
       let show;
       try {
         const [meta, nameStatus, numstat, patch] = await Promise.all([
-          git(["show", "-s", `--format=${META_FORMAT}`, commit.sha], at),
-          git(["show", ...diff, "--name-status", "-z", commit.sha], at),
-          git(["show", ...diff, "--numstat", "-z", commit.sha], at),
-          git(["show", ...diff, "--patch", "--no-color", "--no-ext-diff", "--no-textconv", commit.sha], at),
+          git(["show", "-s", `--format=${META_FORMAT}`, sha], at),
+          git(["show", ...diff, "--name-status", "-z", sha], at),
+          git(["show", ...diff, "--numstat", "-z", sha], at),
+          git(["show", ...diff, "--patch", "--no-color", "--no-ext-diff", "--no-textconv", sha], at),
         ]);
         const failed = [meta, nameStatus, numstat, patch].find((out) => out.code !== 0);
         if (failed) throw Error(failed.stderr.trim() || "Cannot read this commit.");
@@ -211,7 +242,9 @@ export default class T3Commits extends View {
       } catch (e) {
         show = { error: e?.message ?? String(e) };
       }
-      this.shows.set(commit.sha, show);
+      this.shows.set(sha, show);
+      // A new commit's files are known only now: its first file goes to the preview.
+      if (!this.pane) this.syncPane();
       cx.notify();
     });
   }
@@ -221,6 +254,8 @@ export default class T3Commits extends View {
     const move = this.keys()[key];
     if (!move) return;
     cx.stop_propagation();
+    // q leaving the diff also closes the preview, as q leaves delta; the panel's own q runs too.
+    if (!this.pane && (key === "q" || key === "escape")) this.closePreview(cx);
     const [what, dir] = move;
     if (what === "commit") this.selectCommit(this.selected + dir, cx);
     else if (what === "file") this.selectFile(this.fileIndex + dir);
@@ -232,8 +267,14 @@ export default class T3Commits extends View {
     else if (what === "browse") this.browse(cx);
     // q leaves gli; here it puts the panel showing this page away.
     else if (what === "quit") run("t3-tabs.commits", {});
-    else if (this.zone === "diff") this.scrollDiff(move);
+    else if (what === "split") this.openSplit(cx);
+    else if (what === "close") this.closePane();
+    else if (this.pane || this.zone === "diff") {
+      this.scrollDiff(move);
+      if (!this.pane) this.scrollPreview(move);
+    }
     else this.scrollMessage({ move });
+    if (!this.pane) this.syncPane();
     cx.notify();
   }
 
@@ -247,6 +288,7 @@ export default class T3Commits extends View {
   }
 
   keys() {
+    if (this.pane) return PANE_KEYS;
     if (this.mode !== "pager") return LIST_KEYS;
     return this.zone === "diff" ? DIFF_KEYS : COMMIT_KEYS;
   }
@@ -299,10 +341,145 @@ export default class T3Commits extends View {
   }
 
   copyHash(cx) {
-    const commit = this.current();
+    const commit = this.pane ? this.paneTarget : this.current();
     if (!commit) return;
     cx.write_to_clipboard(commit.short);
     this.say(`Copied ${commit.short}`, cx);
+  }
+
+  // cmd-enter: a preview pane right of the shown tab's focused pane (or the one it has) showing the selected file.
+  // The keys stay here, as if the preview had them: the commit opens with its diff focused, and the diff keys scroll
+  // the preview too (scrollPreview).
+  openSplit(cx) {
+    const target = this.selectedTarget();
+    const plan = splitPlan({ spaces: spaces(), panes: panes(), mod: MOD });
+    if (!target || !plan) return;
+    if (!plan.existing && !plan.anchor) return this.say("No pane to split here", cx);
+    if (this.mode !== "pager") this.openPager();
+    this.zone = "diff";
+    if (plan.existing) return this.syncPane();
+    setShared(PANE_TARGETS, paneTargets({ map: shared(PANE_TARGETS), tab: plan.tab, target, panes: panes(), mod: MOD }));
+    run("pane.split", { direction: "right", pane: plan.anchor, mod: MOD, props: { tab: plan.tab, target } });
+    // The split takes focus; the keys stay here, and the pane previews what they pick.
+    cx.timer.after(PANE_REFOCUS_MS, () => this.handle.focus());
+  }
+
+  // The shown tab's diff pane, if it has one, previews the selected file: it follows every commit and file move.
+  syncPane() {
+    const target = this.selectedTarget();
+    if (!target) return;
+    const plan = splitPlan({ spaces: spaces(), panes: panes(), mod: MOD });
+    if (!plan?.existing) return;
+    const map = shared(PANE_TARGETS);
+    const now = map?.[plan.tab];
+    if (now?.sha === target.sha && now?.path === target.path) return;
+    setShared(PANE_TARGETS, paneTargets({ map, tab: plan.tab, target, panes: panes(), mod: MOD }));
+  }
+
+  // A diff key in the panel also scrolls the shown tab's preview.
+  scrollPreview(move) {
+    const name = scrollCommand(move);
+    if (name && this.hasPreview()) run(`${MOD}.${name}`, {});
+  }
+
+  /** Closes the shown tab's preview pane (false when it has none); the keys stay here. */
+  closePreview(cx) {
+    const pane = splitPlan({ spaces: spaces(), panes: panes(), mod: MOD })?.existing;
+    if (!pane) return false;
+    run("pane.close", { pane });
+    // Herdr hands focus to a neighbor pane; the panel takes the keys back.
+    cx.timer.after(PANE_REFOCUS_MS, () => this.handle.focus());
+    return true;
+  }
+
+  /** The shown tab has a preview pane: the panel then draws no diff of its own. */
+  hasPreview() {
+    return Boolean(splitPlan({ spaces: spaces(), panes: panes(), mod: MOD })?.existing);
+  }
+
+  // A preview pane acts only for its own tab, the shown one, as every shown copy gets the panel's commands.
+  isShownTab() {
+    return spaces().find((s) => s.active)?.tabs?.find((t) => t.active)?.id === this.pane?.tab;
+  }
+
+  selectedTarget() {
+    const commit = this.current();
+    const file = this.show()?.files?.[this.fileIndex];
+    if (!commit || !file) return null;
+    return { folder: this.log.root, machine: this.log.machine, sha: commit.sha, short: commit.short,
+      subject: commit.subject, path: file.path };
+  }
+
+  // q in a diff pane closes it, as q leaves delta. Its pane is the focused one of this mod in its tab.
+  closePane() {
+    const own = panes().find((p) => p.mod === MOD && p.tab === this.pane.tab && p.focused)
+      ?? panes().find((p) => p.mod === MOD && p.tab === this.pane.tab);
+    if (own) run("pane.close", { pane: own.pane });
+  }
+
+  // A diff pane follows its tab's latest cmd-enter (shared, so it outlives a restart), else its own props.
+  paneTick(cx) {
+    const target = shared(PANE_TARGETS)?.[this.pane.tab] ?? this.pane.target;
+    const key = `${target.sha}:${target.path}`;
+    if (key !== this.paneKey) {
+      this.paneKey = key;
+      this.paneTarget = target;
+      this.fileIndex = -1;
+      this.diffScroll.scroll_to_item(0, "top");
+      this.fetchShow(target.sha, { folder: target.folder, machine: target.machine }, cx);
+      cx.notify();
+    }
+    // The file's place once the commit is read; n/N move from there.
+    const files = this.show()?.files;
+    if (files && this.fileIndex < 0) {
+      this.fileIndex = Math.max(0, files.findIndex((f) => f.path === target.path));
+      cx.notify();
+    }
+    // Herdr titles the pane with the mod's name; the shown file and commit say more. Retried each tick, as a new
+    // pane joins panes() a little after it opens. One diff pane per tab, so the tab's is this one.
+    const path = files?.[this.fileIndex]?.path ?? target.path;
+    const name = `${splitPath(path).name} @ ${target.short}`;
+    const own = name !== this.paneName && panes().find((p) => p.mod === MOD && p.tab === this.pane.tab);
+    if (own) {
+      this.paneName = name;
+      run("pane.rename", { pane: own.pane, name });
+    }
+  }
+
+  paneView() {
+    const t = theme();
+    const target = this.paneTarget;
+    const show = this.show();
+    const file = show?.files?.[this.fileIndex];
+    const header = PanelHeader().px(10);
+    if (file) {
+      const { name, dir } = splitPath(file.path);
+      header
+        .child(pierreFileIcon(t, PIERRE, file.path, 14))
+        .child(div().flex_none().max_w(220).truncate().font_medium().child(name))
+        .child(div().flex_shrink(1).min_w(0).truncate().text_size(TEXT.caption).text_color(t.dim).child(dir))
+        .child(DiffStat(file));
+    }
+    header
+      .child(div().flex_1().min_w(0).truncate().text_right().text_size(TEXT.caption)
+        .text_color(this.flash ? t.ansi2 : t.dim).child(this.flash?.text ?? PANE_HINT))
+      .when(Boolean(target), (el) => el.child(div().flex_none().text_size(TEXT.caption).text_color(t.dim)
+        .font_family(codeFont()).child(target.short)));
+    let body;
+    if (!target || !show || show.loading) body = Message("Loading diff…");
+    else if (show.error) body = Message(show.error, true);
+    else if (!file) body = Message("This commit has no such file.");
+    else body = this.diffView(target.sha, this.fileIndex, file, Math.max(0, this.height - SIZE.header - 2));
+    return Panel({ id: `${MOD}-pane` })
+      .track_focus(this.handle)
+      .on_key_down((e, cx) => this.onKey(e, cx))
+      .on_mouse_down("left", () => this.handle.focus())
+      .on_size_change((size, cx) => {
+        this.height = size.height / zoom();
+        cx.notify();
+      })
+      .child(header)
+      .child(body);
   }
 
   // The commit's PR if GitHub knows one, else the commit's page, as gli's ctrl-o.
@@ -426,10 +603,12 @@ export default class T3Commits extends View {
     const fileIndex = Math.min(this.fileIndex, Math.max(0, show.files.length - 1));
     const isPager = this.mode === "pager";
     const isDiffFocused = isPager && this.zone === "diff";
+    // A preview pane shows the diff in the main area: here the message and files take the whole height.
+    const isPreviewed = this.hasPreview();
     // Two scrolls, each sized to its content and capped (a scroll area fills any max_h it gets): the message,
     // then the files under a fixed heading. A long message cannot push the files out of view.
     const sizes = infoLayout({
-      cap: Math.round(height * INFO_SHARE),
+      cap: isPreviewed ? height : Math.round(height * INFO_SHARE),
       message: this.aboutHeight,
       files: show.files.length,
       row: SIZE.row,
@@ -459,6 +638,7 @@ export default class T3Commits extends View {
           .pb(INFO_PADDING)
           .children(show.files.map((file, i) => this.fileRow(file, i === fileIndex, i))),
       );
+    if (isPreviewed) return v_flex().h(height).flex_none().child(info);
     const file = show.files[fileIndex];
     const diff = file ? this.diffView(sha, fileIndex, file, Math.max(0, height - sizes.total)) : Message("No file changes.");
     return v_flex()
@@ -554,10 +734,13 @@ export default class T3Commits extends View {
   fileRow(file, selected, index) {
     const t = theme();
     const { name } = splitPath(file.path);
-    // In the pager, picking a file also hands the keys to its diff.
-    return Row({ id: `file-${index}`, selected, onClick: (cx) => {
+    // In the pager, picking a file also hands the keys to its diff; cmd-click opens the preview pane. Any pick
+    // updates an open preview.
+    return Row({ id: `file-${index}`, selected, onClick: (cx, e) => {
       this.selectFile(index);
-      if (this.mode === "pager") this.zone = "diff";
+      if (e?.modifiers?.platform) this.openSplit(cx);
+      else if (this.mode === "pager") this.zone = "diff";
+      this.syncPane();
       cx.notify();
     } })
       .mx(6)

@@ -115,7 +115,7 @@ export function Row({ id, selected = false, onClick = null }) {
     .cursor_pointer()
     .when(selected, (el) => el.bg(t.selected))
     .when(!selected, (el) => el.hover((s) => s.bg(t.hover)))
-    .when(Boolean(onClick), (el) => el.on_click((_e, cx) => onClick(cx)));
+    .when(Boolean(onClick), (el) => el.on_click((e, cx) => onClick(cx, e)));
 }
 
 export function DiffStat({ add, del }) {

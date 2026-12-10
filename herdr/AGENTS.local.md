@@ -91,7 +91,16 @@ Herdr replaces tmux. Terminal look matches Ghostty (`~/.dotfiles/ghostty/config`
   q (puts the panel away). Enter gives the commit the whole panel, in two zones (`zone`): commit (less keys scroll
   the message: j/k, d/u, space/w, g/G; n/N file; enter/l or a click on a file into the diff; q/esc back to
   history) and diff (the same keys scroll the diff; n/N file; q/esc back to the message; the line over the diff
-  turns accent). The message scrolls by hand (`messageTop`, `messageOffset`, wheel + thumb): scroll handles can't
+  turns accent). cmd-enter (any zone) or cmd-click on a file: its diff in a main-area pane, split right of the
+  shown tab's focused pane (`splitPlan`), the same mod with `props() = { tab, target }` (read with `props()`: the
+  `init` argument is empty). It is a preview: the keys stay in the panel (it refocuses after the split), which
+  opens the commit with its diff zone focused; while the shown tab has a preview the panel draws no diff (message
+  and files fill it). Every commit/file move retargets the tab's one diff pane (`syncPane` -> shared
+  `t3-commits.panes`, tab -> target; the pane polls it every 100 ms, and it outlives a restart). Diff keys in the
+  panel also run `t3-commits.scroll-<what>[-up|down]` (`scrollCommand`/`scrollMove`); every shown copy gets it,
+  only the shown tab's pane acts. Pane copies keep running through a layout switch (they belong to their tab).
+  q/esc in the panel also close the preview (`closePreview`) and then act as usual. Clicked, the pane takes keys:
+  diff keys, n/N file, q/esc close. Title renamed to `file @ short`. The message scrolls by hand (`messageTop`, `messageOffset`, wheel + thumb): scroll handles can't
   set an offset, and the message is one child.
   `VirtualListScrollHandle.scroll_to_item(i, "top")` only brings row i on screen by the least scroll (a row in view
   never moves), so to make row N the top, scrolling down reveals N + page - 1 (`revealRow` in model.js). It takes the keyboard when it shows (tick sees it shown). Diff scrolling goes through

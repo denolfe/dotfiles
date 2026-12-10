@@ -31,7 +31,7 @@ const env = { div: () => element(), h_flex: () => element("h"), v_flex: () => el
 const source = ["syntax.js", "model.js", "ui.js", "rows.js"].map((f) => fs.readFileSync(path.join(__dirname, f), "utf8")).join("\n")
   .replace(/^import [^;]*;\r?\n/gm, "").replace(/^export /gm, "");
 const m = vm.createContext({ ...env });
-vm.runInContext(`${source}\nglobalThis.api = { parseLog, parseRefs, parseMeta, commitFiles, parseNameStatus, parseNumstat, patchByPath, fileDetail, githubRepo, keyName, LIST_KEYS, COMMIT_KEYS, DIFF_KEYS, messageOffset, pagerTop, step, revealRow, splitFences, isDiffFence, infoLayout, fenceLine, highlightLines, fenceLanguage, workFolder, isShown, LOG_FORMAT, META_FORMAT, commitRow, diffRow, SIZE };`, m);
+vm.runInContext(`${source}\nglobalThis.api = { parseLog, parseRefs, parseMeta, commitFiles, parseNameStatus, parseNumstat, patchByPath, fileDetail, githubRepo, keyName, LIST_KEYS, COMMIT_KEYS, DIFF_KEYS, PANE_KEYS, splitPlan, paneTargets, scrollCommand, scrollMove, messageOffset, pagerTop, step, revealRow, splitFences, isDiffFence, infoLayout, fenceLine, highlightLines, fenceLanguage, workFolder, isShown, LOG_FORMAT, META_FORMAT, commitRow, diffRow, SIZE };`, m);
 const api = m.api;
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
@@ -150,6 +150,42 @@ assert.deepEqual(plain([api.COMMIT_KEYS.n, api.COMMIT_KEYS.N, api.COMMIT_KEYS.en
 assert.deepEqual(plain([api.DIFF_KEYS.j, api.DIFF_KEYS.k, api.DIFF_KEYS.d, api.DIFF_KEYS.u, api.DIFF_KEYS.w]), [["line", 1], ["line", -1], ["half", 1], ["half", -1], ["page", -1]]);
 assert.deepEqual(plain([api.DIFF_KEYS.n, api.DIFF_KEYS.N, api.DIFF_KEYS.q, api.DIFF_KEYS.escape]), [["file", 1], ["file", -1], ["message"], ["message"]]);
 for (const table of [api.COMMIT_KEYS, api.DIFF_KEYS]) assert.ok(Object.values(table).every((m) => m[0] !== "commit"), "no zone action shares the list's commit move");
+
+// cmd-enter opens the file's diff in a main-area pane from every panel zone; the pane's keys scroll, q closes it.
+for (const table of [api.LIST_KEYS, api.COMMIT_KEYS, api.DIFF_KEYS]) assert.deepEqual(plain(table["cmd-enter"]), ["split"]);
+assert.equal(k("enter", "cmd-enter", "\r", { platform: true }), "cmd-enter");
+assert.deepEqual(plain([api.PANE_KEYS.j, api.PANE_KEYS.d, api.PANE_KEYS.n, api.PANE_KEYS.q, api.PANE_KEYS.escape]),
+  [["line", 1], ["half", 1], ["file", 1], ["close"], ["close"]]);
+assert.equal(api.PANE_KEYS["cmd-enter"], undefined);
+assert.equal(api.PANE_KEYS["ctrl-o"], undefined);
+
+// Where the pane goes: the shown tab; its diff pane if it has one, else split its focused pane.
+const tabsOf = (active) => [{ active: false, tabs: [{ id: "x", active: true }] }, { active: true, tabs: [{ id: "a", active: false }, { id: active, active: true }] }];
+const pp = [
+  { pane: "p1", tab: "b", terminal: "t1", focused: false },
+  { pane: "p2", tab: "b", terminal: "t2", focused: true },
+  { pane: "p3", tab: "x", terminal: "t3", focused: true },
+];
+assert.deepEqual(plain(api.splitPlan({ spaces: tabsOf("b"), panes: pp, mod: "m" })), { tab: "b", existing: null, anchor: "p2" });
+const withDiff = [...pp, { pane: "p4", tab: "b", mod: "m", terminal: null, focused: true }];
+assert.deepEqual(plain(api.splitPlan({ spaces: tabsOf("b"), panes: withDiff, mod: "m" })), { tab: "b", existing: "p4", anchor: "p2" });
+const unfocused = pp.map((p) => ({ ...p, focused: false }));
+assert.equal(api.splitPlan({ spaces: tabsOf("b"), panes: unfocused, mod: "m" }).anchor, "p1", "no focused pane: the first terminal");
+assert.equal(api.splitPlan({ spaces: [{ active: false, tabs: [] }], panes: pp, mod: "m" }), null);
+assert.deepEqual(plain(api.paneTargets({ map: { b: 1, gone: 2 }, tab: "c", target: 3, panes: withDiff, mod: "m" })), { b: 1, c: 3 },
+  "tabs whose diff pane closed drop out");
+
+// The panel's diff keys travel to the preview as command names and back.
+for (const key of ["j", "k", "d", "u", "space", "w", "g", "G"]) {
+  const name = api.scrollCommand(api.DIFF_KEYS[key]);
+  assert.match(name, /^scroll-/, key);
+  assert.deepEqual(plain(api.scrollMove(name)), plain(api.DIFF_KEYS[key]), key);
+}
+assert.equal(api.scrollCommand(["line", 1]), "scroll-line-down");
+assert.equal(api.scrollCommand(["file", 1]), null);
+assert.equal(api.scrollMove("focus"), null);
+assert.equal(api.scrollMove("scroll-top-up"), null);
+assert.equal(api.scrollMove("scroll-line"), null);
 
 // The message scrolls by hand, inside 0..content - view.
 const msg = (move, offset, delta = 0) => api.messageOffset({ move, delta, offset, view: 100, content: 400, line: 18 });
