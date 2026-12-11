@@ -116,9 +116,10 @@ mods.addRule({
     ...hyperFocusApp('g', 'chrome'),
     ...hyperFocusApp('c', 'vscode'),
     ...hyperFocusApp('semicolon', 'ghostty'),
+    ...hyperFocusApp('quote', 'herdr'),
     ...hyperFocusApp('f', 'slack'),
     ...hyperFocusApp('v', 'spotify'),
-    ...hyperFocusApp('r', 'notion'),
+    ...hyperFocusApp('r', 'linear'),
   ],
 })
 
