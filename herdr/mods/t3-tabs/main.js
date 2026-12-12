@@ -313,7 +313,9 @@ export default class Tabs extends View {
     const root = layout(), row = layoutNode(root, "tabs-row"), work = layoutNode(root, "work-main"), stack = layoutNode(root, "work-view");
     const branch = atHome && homeWhole(shared(KEY.home)) ? "work-home" : "work-away";
     if (stack && (force || stack.active !== branch)) run("layout.select", { stack: "work-view", child: branch });
-    const child = atHome ? "home-main" : "main";
+    // A zoomed tab shows in `main-zoom`, the same frame with a yellow outline: Herdr's pane frame has no zoom color.
+    const zoomed = spaces().find(s => s.active)?.tabs.find(c => c.active)?.zoomed;
+    const child = atHome ? "home-main" : zoomed ? "main-zoom" : "main";
     if (work && (force || work.active !== child)) run("layout.select", { stack: "work-main", child });
     if (!row) return;
     const px = atHome && !(hidden ?? sidebarParts(root).rail?.hidden) && !w?.buttons ? 8 : ROW_PX;

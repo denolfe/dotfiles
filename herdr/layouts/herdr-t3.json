@@ -254,6 +254,35 @@
                           }
                         },
                         {
+                          "id": "main-zoom",
+                          "type": "block",
+                          "content": {
+                            "tab": "active",
+                            "pane": {
+                              "header": {
+                                "content": {
+                                  "mod": "t3-pane"
+                                },
+                                "reveal": "always",
+                                "height": 28,
+                                "position": "top"
+                              },
+                              "background": "background",
+                              "border": {
+                                "width": 1,
+                                "color": "ansi3"
+                              },
+                              "focus": {
+                                "width": 1,
+                                "color": "ansi3"
+                              },
+                              "radius": 8,
+                              "gap": 8,
+                              "lone": true
+                            }
+                          }
+                        },
+                        {
                           "id": "home-main",
                           "type": "block",
                           "content": {

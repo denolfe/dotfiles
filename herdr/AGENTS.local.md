@@ -123,6 +123,9 @@ Herdr replaces tmux. Terminal look matches Ghostty (`~/.dotfiles/ghostty/config`
   `divider` width; `border` matches so content stays put), the `main` and
   `home-main` tab blocks' pane `focus`. `focus_lone: false` keeps a lone or zoomed pane unoutlined.
   No pane has the keyboard while a sidebar or panel mod has it, so no outline shows then.
+- Local change (re-apply after a t3 update): a zoomed tab shows in `main-zoom`, a twin of `main` in the `work-main`
+  stack with border and focus `ansi3` (yellow). Herdr's pane frame has no zoom color. `fitRow` in `t3-tabs/main.js`
+  selects it while the shown tab's `zoomed` is true.
 - Local change: the `changes` and `commits` blocks have `padding` [0, 8] and the panel column ends in an 8 px
   `panel-bottom-inset` row: their rounded cards sit off the panel divider and end level with the main panes.
   Files and the empty page draw no card and keep the full width.
