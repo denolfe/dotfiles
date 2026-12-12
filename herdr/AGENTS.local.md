@@ -126,6 +126,11 @@ Herdr replaces tmux. Terminal look matches Ghostty (`~/.dotfiles/ghostty/config`
 - Local change (re-apply after a t3 update): a zoomed tab shows in `main-zoom`, a twin of `main` in the `work-main`
   stack with border and focus `ansi3` (yellow). Herdr's pane frame has no zoom color. `fitRow` in `t3-tabs/main.js`
   selects it while the shown tab's `zoomed` is true.
+- Local change (re-apply after a t3 update): ctrl-p = (keymode pane mode) runs `t3-tabs.equalize`
+  (`t3-tabs/equalize.js`). Herdr gives mods no pane tree. The command reads the tab's split tree from the core's
+  `~/.local/state/herdr-core/default/docs.json` and runs `layout.resize {id, weight: 1}` on every row child, which
+  `layout.resize` accepts for tab nodes. While the panel is open, it sizes `panel` to one column's width (min 360).
+  Local spaces only. Other layouts have no t3-tabs to take the command. Tests: `node mods/t3-tabs/check-equalize.cjs`.
 - Local change: the `changes` and `commits` blocks have `padding` [0, 8] and the panel column ends in an 8 px
   `panel-bottom-inset` row: their rounded cards sit off the panel divider and end level with the main panes.
   Files and the empty page draw no card and keep the full width.

@@ -14,7 +14,7 @@ const MODES = {
     label: "PANE",
     color: "ansi4",
     isSticky: false,
-    hint: "hjkl go · HJKL swap · n/r split · d split down · x close · f/z zoom · c rename",
+    hint: "hjkl go · HJKL swap · n/r split · d split down · x close · f/z zoom · = equalize · c rename",
     bindings: {
       ...directions((direction) => ["pane.go", { direction }]),
       ...directions((direction) => ["pane.swap", { direction }], { isShifted: true }),
@@ -24,6 +24,8 @@ const MODES = {
       x: ["pane.close", {}],
       f: ["pane.zoom", {}],
       z: ["pane.zoom", {}],
+      // herdr-t3 only: t3-tabs reads the tab's split tree (equalize.js).
+      "=": ["t3-tabs.equalize", {}],
       c: ["pane.rename", {}],
     },
   },

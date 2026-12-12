@@ -1,6 +1,7 @@
 import { View, div, image, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { spaces, panes, agents, terminals, run, openOverlay, focused, notify, theme, window, layout, settings, props, shared, setShared, nextCommand } from "herdr";
+import { spaces, panes, agents, terminals, run, openOverlay, focused, notify, theme, window, layout, settings, props, shared, setShared, nextCommand, readTextFile, home } from "herdr";
+import { CORE_DOC, tabTree, rowWeights, columnsOf, panelWidth } from "./equalize.js";
 import { modStatus, namer, programOf } from "./name.js";
 import { notNews, ownStatus, stillSettled, subAgents, terminalByAddress, treeStatus } from "./tree.js";
 import { statusMark } from "./status-mark.js";
@@ -123,6 +124,7 @@ export default class Tabs extends View {
         else if (command === "files") togglePanel("files");
         else if (command === "changes") { if (panelState().pages.includes("changes")) togglePanel("changes"); }
         else if (command === "commits") { if (panelState().pages.includes("commits")) togglePanel("commits"); }
+        else if (command === "equalize") await this.equalize();
         else if (command === "review") {
           const p = panelState(), sp = spaces().find(s => s.active);
           if (!p.pages.includes("review")) continue;
@@ -322,6 +324,22 @@ export default class Tabs extends View {
     if (force || row.size?.px !== px) run("layout.resize", { id: "tabs-row", px });
   }
 
+  // Ctrl-P =: the shown tab's side-by-side panes at one width, and the open panel at that width too (equalize.js).
+  async equalize() {
+    const space = spaces().find(s => s.active), tab = space?.tabs.find(c => c.active);
+    // A remote space's tree is in that machine's core.
+    if (!tab || space.machine) return;
+    const text = await readTextFile(`${home()}/${CORE_DOC}`);
+    const root = text ? tabTree(JSON.parse(text), tab.id) : null;
+    if (!root) return;
+    for (const { id, weight } of rowWeights(root)) run("layout.resize", { id, weight });
+    // Herdr's zoom scales every layout px; the viewport is window px.
+    const zoom = Number(settings()?.zoom) || 1, v = this.viewport;
+    const viewport = v && { width: v.width / zoom, height: v.height / zoom };
+    const px = panelWidth({ layout: layout(), viewport, columns: columnsOf(root) });
+    if (px != null) run("layout.resize", { id: "panel", px });
+  }
+
   // ⌘B and both sidebar buttons: the row's height goes in the same layout change as the toggle, so the work area moves once.
   toggleSidebar() {
     const hidden = !sidebarParts(layout()).rail?.hidden, space = spaces().find(s => s.active)?.id;
@@ -371,6 +389,8 @@ export default class Tabs extends View {
       });
     const t = theme(), w = window();
     if (part === "keys") {
+      // The window's size can be read in render only; equalize runs later, from a command.
+      this.viewport = globalThis.window?.viewport_size?.() ?? this.viewport;
       this.navigation.advance();
       rememberTerminal();
       const space = syncPanel(this);
