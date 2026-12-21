@@ -1,10 +1,10 @@
 // ==UserScript==
 // @name            Google Search Sidebar (Updated)
 // @namespace       jmln.tw
-// @version         0.5.1
+// @version         0.5.2
 // @description     Move Google search tools (time, verbatim filters) to a persistent left sidebar
 // @icon            https://www.google.com/s2/favicons?sz=64&domain=google.com
-// @author          Jimmy Lin (original), Updated 2026
+// @author          Jimmy Lin (original), Updated 12-21-2026
 // @license         MIT
 // @homepageURL     https://github.com/jmlntw/google-search-sidebar
 // @supportURL      https://github.com/jmlntw/google-search-sidebar/issues
@@ -20,6 +20,8 @@
 ;(() => {
   'use strict'
 
+  const SIDEBAR_GAP = 16
+
   const style = document.createElement('style')
   style.textContent = `
     /** CSS Variables **/
@@ -29,6 +31,9 @@
       --sidebar-bg: #202124;
       --sidebar-top: 150px;
       --sidebar-primary: #ff6a34;
+      /* Set by watchLayout(); fallbacks apply until the DOM is ready */
+      --sidebar-left: 64px;
+      --results-shift: 0px;
     }
 
     /** Hide the "Tools" toggle button - we're showing tools permanently **/
@@ -39,7 +44,7 @@
     /** Tools container - make it a fixed sidebar **/
     #top_nav #hdtb {
       position: fixed !important;
-      left: 0 !important;
+      left: var(--sidebar-left) !important;
       top: var(--sidebar-top) !important;
       width: var(--sidebar-width) !important;
       height: auto !important;
@@ -173,13 +178,10 @@
       color: var(--sidebar-primary) !important;
     }
 
-    /** At narrow widths, shift content to make room for sidebar **/
-    @media (max-width: 1400px) {
-      #center_col,
-      #appbar,
-      .n6owBd {
-        margin-left: calc(var(--sidebar-width) + var(--sidebar-padding)) !important;
-      }
+    /** Shift results right by their measured overlap with the sidebar **/
+    #center_col,
+    #appbar {
+      margin-left: var(--results-shift) !important;
     }
 
     /** Custom date range dialog - keep it functional **/
@@ -194,4 +196,47 @@
 
   `
   document.documentElement.appendChild(style)
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', watchLayout, { once: true })
+  } else {
+    watchLayout()
+  }
+
+  /** Google's rail and results column move across many container-query breakpoints, so measure them */
+  function watchLayout() {
+    const rail = document.querySelector('.X1pLC')
+    let isUpdateScheduled = false
+    const scheduleUpdate = () => {
+      if (isUpdateScheduled) return
+      isUpdateScheduled = true
+      requestAnimationFrame(() => {
+        isUpdateScheduled = false
+        updateLayout(rail)
+      })
+    }
+
+    const observer = new ResizeObserver(scheduleUpdate)
+    observer.observe(document.documentElement)
+    if (!rail) return
+    observer.observe(rail)
+    // The rail slides in and out with a transform, which ResizeObserver does not report
+    rail.addEventListener('transitionend', scheduleUpdate)
+  }
+
+  function updateLayout(rail) {
+    const sidebar = document.querySelector('#top_nav #hdtb')
+    const results = document.querySelector('#center_col')
+    if (!sidebar || !results) return
+
+    const rootStyle = document.documentElement.style
+    const railRight = rail ? Math.max(0, rail.getBoundingClientRect().right) : 0
+    const appliedShift = parseFloat(rootStyle.getPropertyValue('--results-shift')) || 0
+    const unshiftedResultsLeft = results.getBoundingClientRect().left - appliedShift
+    const sidebarRight = railRight + sidebar.offsetWidth
+    const shift = Math.max(0, Math.ceil(sidebarRight + SIDEBAR_GAP - unshiftedResultsLeft))
+
+    rootStyle.setProperty('--sidebar-left', `${railRight}px`)
+    rootStyle.setProperty('--results-shift', `${shift}px`)
+  }
 })()
