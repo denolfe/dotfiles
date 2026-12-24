@@ -5,7 +5,7 @@ install:
 	./install
 
 link:
-	./install --only link
+	./install --only clean link
 
 # Build and output karabiner.json
 karabiner:

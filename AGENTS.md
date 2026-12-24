@@ -15,7 +15,7 @@ Commits should be done against the main branch the majority of the time. Only us
 ### Installation
 ```bash
 make install          # Run dotbot install script (./install)
-make link            # Run dotbot link only (./install --only link)
+make link            # Remove dead links, then link (./install --only clean link)
 ```
 
 ### Karabiner (Keyboard Remapping)

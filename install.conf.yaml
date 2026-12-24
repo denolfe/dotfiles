@@ -3,7 +3,7 @@
       relink: true
       create: true
 
-- clean: ['~', '~/bin']
+- clean: ['~', '~/bin', '~/.agents/skills', '~/.claude/skills', '~/.pi/agent/skills']
 
 - shell:
   - [git submodule update --init --recursive, Installing submodules]
