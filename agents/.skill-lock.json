@@ -8,16 +8,20 @@
     "codex",
     "cursor",
     "droid",
+    "fx",
     "gemini-cli",
     "github-copilot",
+    "goose",
     "kilo",
     "kimi-code-cli",
     "opencode",
     "pi",
     "warp",
     "zed",
+    "zencoder",
     "claude-code"
   ],
+  "lastSelectedScope": "global",
   "skills": {
     "find-skills": {
       "commit": "cf40f6eb937e8ec9212250622e95d59b276f6802",
@@ -48,16 +52,15 @@
       "sourceUrl": "https://github.com/builderio/skills.git",
       "updatedAt": "2026-07-08T19:22:45.143Z"
     },
-    "research": {
-      "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
-      "installedAt": "2026-10-06T21:36:58.062Z",
-      "pluginName": "mattpocock-skills",
-      "skillFolderHash": "2f8f36af48796faed5c687c75bb650071631a984",
-      "skillPath": "skills/engineering/research/SKILL.md",
-      "source": "mattpocock/skills",
+    "show-me": {
+      "commit": "4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329",
+      "installedAt": "2026-12-24T16:11:00.542Z",
+      "skillFolderHash": "362200ac2fb3c17b765049444e88de73767e6d08",
+      "skillPath": "plugins/show-me/skills/show-me/SKILL.md",
+      "source": "humanlayer/skills",
       "sourceType": "github",
-      "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-23T17:58:16.624Z"
+      "sourceUrl": "https://github.com/humanlayer/skills.git",
+      "updatedAt": "2026-12-24T16:11:00.542Z"
     },
     "vercel-react-best-practices": {
       "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
