@@ -192,3 +192,7 @@ if command -v mise >/dev/null 2>&1; then
   eval "$(mise activate zsh)"
 fi
 export PATH="/opt/homebrew/bin:$PATH"
+
+# Claude writes bash syntax: split unquoted $VAR and pass unmatched globs through.
+# Non-interactive only: IDE terminals also set CLAUDECODE. Must stay last so files above load with default options.
+[[ -n $CLAUDECODE && ! -o interactive ]] && setopt sh_word_split no_nomatch || true
